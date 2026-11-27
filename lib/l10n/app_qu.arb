@@ -211,6 +211,8 @@
   "aboutDetailsPlatformsValue": "Android · iOS · Web · Escritorio",
   "aboutDetailsTechLabel": "Tecnología",
   "aboutDetailsTechValue": "Flutter",
+  "aboutLicensesTitle": "Licencias de código abierto",
+  "aboutLicensesSubtitle": "Avisos de las bibliotecas utilizadas por Nexo",
   "developerGithubCopied": "Enlace de GitHub copiado",
   "developerSubtitle": "Quién creó Nexo",
   "developerRole": "Desarrollador independiente · Estudiante UPLA",

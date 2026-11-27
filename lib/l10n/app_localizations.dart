@@ -1300,6 +1300,18 @@ abstract class AppLocalizations {
   /// **'Flutter'**
   String get aboutDetailsTechValue;
 
+  /// No description provided for @aboutLicensesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencias de código abierto'**
+  String get aboutLicensesTitle;
+
+  /// No description provided for @aboutLicensesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos de las bibliotecas utilizadas por Nexo'**
+  String get aboutLicensesSubtitle;
+
   /// No description provided for @developerGithubCopied.
   ///
   /// In es, this message translates to:

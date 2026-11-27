@@ -24,8 +24,8 @@ class StoreBuild {
 }
 
 class AppConfig {
-  static const String appVersion = '2.1.0';
-  static const int appBuild = 35;
+  static const String appVersion = '3.0.0';
+  static const int appBuild = 36;
 
   /// SIGMA UPLA (autenticación institucional, módulo docente y servicios
   /// compartidos como Wi-Fi y publicaciones).

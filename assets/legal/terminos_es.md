@@ -63,7 +63,7 @@ El código, el diseño, los textos y los elementos gráficos propios de Nexo son
 
 ## 9. Actualizaciones
 
-Nexo puede consultar periódicamente el repositorio público del proyecto en GitHub para comprobar si hay una versión nueva. La instalación de actualizaciones requiere la acción del usuario o de la tienda de aplicaciones correspondiente.
+En versiones descargadas desde tiendas oficiales (como Google Play o Microsoft Store), las actualizaciones son gestionadas exclusivamente por la propia tienda. En versiones de distribución directa, Nexo puede consultar periódicamente nexo.aurx.pro, el repositorio público del proyecto en GitHub y el CDN de descargas (dl.aurx.pro) para comprobar si hay una versión nueva. La instalación de actualizaciones siempre requiere la acción del usuario o de la tienda correspondiente.
 
 ## 10. Modificaciones
 
@@ -75,4 +75,4 @@ Estos Términos se rigen por las leyes de la República del Perú. Cualquier con
 
 ## 12. Contacto
 
-Para consultas sobre estos Términos, el usuario puede escribir a alessandro@aurx.pro o usar la sección Soporte de la aplicación.
+Para consultas sobre estos Términos, el usuario puede escribir a alessandrovillogas@outlook.es o usar la sección Soporte de la aplicación.

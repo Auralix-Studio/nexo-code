@@ -4,7 +4,7 @@
 
 Nexo is developed by Auralix Studio ("the Developer"), who also handles questions about the processing of personal data.
 
-- Email: alessandro@aurx.pro
+- Email: alessandrovillogas@outlook.es
 - WhatsApp: +51 907 924 307 (Support section of the app)
 
 ## 2. Legal framework
@@ -25,7 +25,7 @@ Nexo has no servers of its own that receive, store or analyze your credentials o
 
 **d) Preferences and local usage.** Theme, language, time format, notification and home settings, attendance drafts and dismissed notices.
 
-**e) Technical connection data.** When communicating with UPLA's services or GitHub, those services receive, as in any internet connection, the device's IP address, the app version and equivalent technical data.
+**e) Technical connection data.** When communicating with UPLA's services (and, only in builds distributed outside official app stores, when checking for updates on nexo.aurx.pro, GitHub, or the download CDN dl.aurx.pro), those services receive, as in any internet connection, the device's IP address, the app version and equivalent technical data. Builds distributed via Google Play or Microsoft Store do not make any external update check requests.
 
 Nexo does not request or process additional sensitive data, does not access your location, contacts, camera or microphone, and does not build profiles for commercial purposes.
 
@@ -51,7 +51,7 @@ You may withdraw your consent at any time by signing out and no longer using the
 Nexo does not sell, rent or hand over your personal data, does not show advertising, and does not include third-party analytics or tracking tools. Only the following are involved:
 
 - **UPLA's services** (sigma.upla.edu.pe, intranet.upla.edu.pe, services.upla.edu.pe, apidiomas.upla.edu.pe and academico.upla.edu.pe): they receive your credentials and queries in order to return your own information. Their processing is governed by the university's policies.
-- **GitHub** (a Microsoft Corporation service, with servers outside Peru): receives a technical request to check whether a new version exists. No academic information or credentials are sent to it. This request may involve a cross-border flow of technical connection data.
+- **GitHub and download CDN (nexo.aurx.pro / dl.aurx.pro, Cloudflare R2)**, only in builds distributed outside official app stores: they receive a technical request to check for or download a new version. No academic information or credentials are sent to them. Builds downloaded from Google Play or Microsoft Store do not contact these services.
 - **WhatsApp or your email provider**, only if you decide to contact support, and only with the information you send.
 
 ## 8. Storage and retention
@@ -69,8 +69,8 @@ Communication with UPLA's services and GitHub uses encrypted connections (HTTPS)
 
 Under Law No. 29733, you may exercise your rights of information, access, rectification, cancellation and objection, and any others recognized by applicable rules.
 
-- Since your data is stored on your device, you can view it in the app, update it in UPLA's systems, and delete it by signing out or uninstalling Nexo.
-- For any request or question, write to alessandro@aurx.pro. Requests will be answered within the legal deadlines.
+- Since Nexo does not create accounts on Developer servers and stores data only on your device, you can view it in the app, update it in UPLA's systems, and permanently delete it immediately by signing out or uninstalling Nexo.
+- For any request or question, write to alessandrovillogas@outlook.es. Requests will be answered within the legal deadlines.
 - If you believe your rights have not been addressed, you may file a complaint with Peru's **National Personal Data Protection Authority** at the Ministry of Justice and Human Rights.
 
 Academic information (for example, a grade) can only be corrected by the university in its official systems.

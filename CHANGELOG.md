@@ -2,6 +2,19 @@
 
 All notable changes to Nexo will be documented in this file.
 
+## [Sin publicar]
+
+### Cambios importantes
+- **Retorno a arquitectura 100 % directa sin backend ni Firebase**: Nexo se conecta directamente desde el dispositivo a los servicios de la UPLA (Intranet e Idiomas para estudiantes; SIGMA para docentes, autenticación y servicios compartidos), sin servidores intermedios.
+
+### Novedades
+- **Preparación completa para Google Play Store**: aislamiento nativo de `src/store` vs. `src/direct` (cero permisos ni clases de instalación de APKs en el `.aab`), reglas de extracción de datos para Android 12+, tráfico HTTPS obligatorio, símbolos nativos incrustados para Android Vitals y licencias de código abierto accesibles desde Acerca de Nexo.
+- **Descargas directas por Cloudflare R2 (`dl.aurx.pro`)** para el actualizador de distribución directa con respaldo automático en GitHub Releases.
+
+### Mejoras y correcciones
+- Optimización del almacén modular (`AppStore`), deduplicación de solicitudes en vuelo, precarga acotada en paralelo y diagnósticos de conectividad conscientes del rol y ciclo de vida.
+- Migración de caché local SQLite v6 y actualización de Términos y Política de Privacidad v7.
+
 ## [2.1.0] - 2026-11-20
 
 ### Novedades

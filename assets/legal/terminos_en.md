@@ -63,7 +63,7 @@ Nexo's own code, design, texts and graphics belong to its developers and are pro
 
 ## 9. Updates
 
-Nexo may periodically query the project's public repository on GitHub to check whether a new version exists. Installing updates requires action by the user or by the corresponding app store.
+In builds downloaded from official app stores (such as Google Play or Microsoft Store), updates are managed exclusively by the store itself. In direct-distribution builds, Nexo may periodically query nexo.aurx.pro, the project's public repository on GitHub, and the download CDN (dl.aurx.pro) to check whether a new version exists. Installing updates always requires action by the user or by the corresponding app store.
 
 ## 10. Changes
 
@@ -75,4 +75,4 @@ These Terms are governed by the laws of the Republic of Peru. Any dispute shall 
 
 ## 12. Contact
 
-For questions about these Terms, the user may write to alessandro@aurx.pro or use the app's Support section.
+For questions about these Terms, the user may write to alessandrovillogas@outlook.es or use the app's Support section.

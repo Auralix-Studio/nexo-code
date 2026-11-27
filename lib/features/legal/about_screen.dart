@@ -64,7 +64,9 @@ class AboutScreen extends StatelessWidget {
                 ],
                 const Gap(AppSpacing.lg),
                 _MetaCard(),
-                const Gap(AppSpacing.lg),
+                const Gap(AppSpacing.md),
+                const _LicensesRow(),
+                const Gap(AppSpacing.md),
                 const _WhatsappRow(),
                 const Gap(AppSpacing.lg),
                 Text(
@@ -225,6 +227,83 @@ class _MetaCard extends StatelessWidget {
             value: l.aboutDetailsTechValue,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _LicensesRow extends StatelessWidget {
+  const _LicensesRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return InkWell(
+      onTap: () => showLicensePage(
+        context: context,
+        applicationName: 'Nexo',
+        applicationVersion: '${AppConfig.appVersion} (${AppConfig.appBuild})',
+        applicationIcon: const Padding(
+          padding: EdgeInsets.all(AppSpacing.md),
+          child: AppLogo(size: 48),
+        ),
+      ),
+      borderRadius: AppRadii.rXl,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        decoration: BoxDecoration(
+          color: NexoTheme.surface,
+          borderRadius: AppRadii.rXl,
+          border: Border.all(color: NexoTheme.border),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: NexoTheme.info.withValues(alpha: AppOpacity.tint),
+                borderRadius: AppRadii.rMd,
+              ),
+              child: const Icon(
+                Icons.description_outlined,
+                size: AppIcon.md,
+                color: NexoTheme.info,
+              ),
+            ),
+            const Gap.h(AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.aboutLicensesTitle,
+                    style: TextStyle(
+                      fontSize: AppFont.body,
+                      fontWeight: FontWeight.w700,
+                      color: NexoTheme.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    l.aboutLicensesSubtitle,
+                    style: TextStyle(
+                      fontSize: AppFont.small,
+                      color: NexoTheme.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: AppIcon.sm,
+              color: NexoTheme.textMuted,
+            ),
+          ],
+        ),
       ),
     );
   }

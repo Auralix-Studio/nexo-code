@@ -4,7 +4,7 @@
 
 El responsable del desarrollo de Nexo y de la atención de consultas sobre el tratamiento de datos personales es Auralix Studio (en adelante, «el Desarrollador»).
 
-- Correo electrónico: alessandro@aurx.pro
+- Correo electrónico: alessandrovillogas@outlook.es
 - WhatsApp: +51 907 924 307 (sección Soporte de la aplicación)
 
 ## 2. Marco normativo
@@ -25,7 +25,7 @@ Nexo no cuenta con servidores propios que reciban, almacenen o analicen tus cred
 
 **d) Preferencias y uso local.** Tema, idioma, formato de hora, configuración de notificaciones y del inicio, borradores de asistencia y avisos descartados.
 
-**e) Datos técnicos de conexión.** Al comunicarse con los servicios de la UPLA o con GitHub, estos reciben, como en cualquier conexión a internet, la dirección IP del dispositivo, la versión de la aplicación y datos técnicos equivalentes.
+**e) Datos técnicos de conexión.** Al comunicarse con los servicios de la UPLA (y, solo en versiones distribuidas fuera de tiendas oficiales, al consultar actualizaciones en nexo.aurx.pro, GitHub o el CDN de descargas dl.aurx.pro), estos reciben, como en cualquier conexión a internet, la dirección IP del dispositivo, la versión de la aplicación y datos técnicos equivalentes. En versiones distribuidas mediante Google Play o Microsoft Store no se realiza ninguna consulta de actualización externa.
 
 Nexo no solicita ni trata datos sensibles adicionales, no accede a tu ubicación, contactos, cámara ni micrófono, y no elabora perfiles con fines comerciales.
 
@@ -51,7 +51,7 @@ Puedes retirar tu consentimiento en cualquier momento cerrando sesión y dejando
 Nexo no vende, alquila ni cede tus datos personales, no muestra publicidad y no incorpora herramientas de analítica ni de seguimiento de terceros. Solo intervienen:
 
 - **Servicios de la UPLA** (sigma.upla.edu.pe, intranet.upla.edu.pe, services.upla.edu.pe, apidiomas.upla.edu.pe y academico.upla.edu.pe): reciben tus credenciales y consultas para devolverte tu propia información. El tratamiento que realizan se rige por las políticas de la universidad.
-- **GitHub** (servicio de Microsoft Corporation, con servidores fuera del Perú): recibe una consulta técnica para comprobar si hay una versión nueva. No se le envía información académica ni credenciales. Esta consulta puede implicar un flujo transfronterizo de datos técnicos de conexión.
+- **GitHub y CDN de descargas (nexo.aurx.pro / dl.aurx.pro, Cloudflare R2)**, únicamente en versiones distribuidas fuera de tiendas oficiales: reciben una consulta técnica para comprobar o descargar una versión nueva. No se les envía información académica ni credenciales. En versiones descargadas desde Google Play o Microsoft Store no se contactan estos servicios.
 - **WhatsApp o tu proveedor de correo**, solo si decides contactar a soporte, y únicamente con la información que tú envíes.
 
 ## 8. Almacenamiento y conservación
@@ -69,8 +69,8 @@ Las comunicaciones con los servicios de la UPLA y con GitHub se realizan mediant
 
 Conforme a la Ley N.º 29733, puedes ejercer tus derechos de información, acceso, rectificación, cancelación y oposición, y los demás que reconozca la normativa vigente.
 
-- Como tus datos se almacenan en tu dispositivo, puedes consultarlos en la aplicación, actualizarlos en los sistemas de la UPLA y eliminarlos cerrando sesión o desinstalando Nexo.
-- Para cualquier solicitud o consulta, escribe a alessandro@aurx.pro. Se responderá dentro de los plazos establecidos por la normativa.
+- Como Nexo no crea cuentas en servidores del Desarrollador y almacena los datos solo en tu dispositivo, puedes consultarlos en la aplicación, actualizarlos en los sistemas de la UPLA y eliminarlos de forma inmediata y permanente cerrando sesión o desinstalando Nexo.
+- Para cualquier solicitud o consulta, escribe a alessandrovillogas@outlook.es. Se responderá dentro de los plazos establecidos por la normativa.
 - Si consideras que tus derechos no han sido atendidos, puedes presentar una reclamación ante la **Autoridad Nacional de Protección de Datos Personales** del Ministerio de Justicia y Derechos Humanos.
 
 La rectificación de información académica (por ejemplo, una nota) solo puede hacerla la universidad en sus sistemas oficiales.

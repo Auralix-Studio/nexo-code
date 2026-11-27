@@ -740,6 +740,13 @@ class AppLocalizationsQu extends AppLocalizations {
   String get aboutDetailsTechValue => 'Flutter';
 
   @override
+  String get aboutLicensesTitle => 'Licencias de código abierto';
+
+  @override
+  String get aboutLicensesSubtitle =>
+      'Avisos de las bibliotecas utilizadas por Nexo';
+
+  @override
   String get developerGithubCopied => 'Enlace de GitHub copiado';
 
   @override

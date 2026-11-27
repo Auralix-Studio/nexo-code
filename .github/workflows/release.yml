@@ -71,6 +71,7 @@ jobs:
       # Secretos: ANDROID_KEYSTORE_BASE64 (base64 del .jks), ANDROID_KEYSTORE_PASSWORD,
       # ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
       - name: Configurar firma Android
+        id: android_signing
         if: matrix.target == 'android'
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -79,6 +80,7 @@ jobs:
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_B64" ]; then
+            echo "has_keystore=false" >> "$GITHUB_OUTPUT"
             echo "::warning::Sin ANDROID_KEYSTORE_BASE64: el APK se firmará con la clave de depuración."
             exit 0
           fi
@@ -89,6 +91,7 @@ jobs:
             echo "keyAlias=${KEY_ALIAS:-nexo}"
             echo "keyPassword=$KEY_PASS"
           } > android/key.properties
+          echo "has_keystore=true" >> "$GITHUB_OUTPUT"
 
       # Universal solo con ARM (x86_64 es de emuladores: tiene su propio APK).
       # --obfuscate/--split-debug-info quitan ~1,5 MB por arquitectura; los
@@ -105,6 +108,15 @@ jobs:
           cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk dist/nexo-${{ env.TAG }}-armv7.apk
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk dist/nexo-${{ env.TAG }}-arm64.apk
           cp build/app/outputs/flutter-apk/app-x86_64-release.apk dist/nexo-${{ env.TAG }}-x86_64.apk
+
+      # App Bundle (.aab) firmado para subir a Google Play Console. Se guarda
+      # solo como artefacto privado de GitHub Actions (no va al release público).
+      - name: Build Android Play Store (.aab)
+        if: matrix.target == 'android' && steps.android_signing.outputs.has_keystore == 'true'
+        run: |
+          flutter build appbundle --release --dart-define=STORE_BUILD=true --obfuscate --split-debug-info=build/symbols/play-store --android-skip-build-dependency-validation
+          mkdir -p dist-play
+          cp build/app/outputs/bundle/release/app-release.aab dist-play/nexo-${{ env.TAG }}-play-store.aab
 
       - name: Build Windows
         if: matrix.target == 'windows'
@@ -158,6 +170,15 @@ jobs:
         with:
           name: symbols-android-${{ env.TAG }}
           path: build/symbols
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Guardar App Bundle de Play Store
+        if: matrix.target == 'android' && steps.android_signing.outputs.has_keystore == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: play-store-android-${{ env.TAG }}
+          path: dist-play/*
           if-no-files-found: error
           retention-days: 90
 

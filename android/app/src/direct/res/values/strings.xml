@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Aviso diario de versión nueva (UpdateCheckJob, solo distribución directa).
+         Mismos textos y canal que NotificationService en Dart. -->
+    <string name="update_channel_name">Actualizaciones</string>
+    <string name="update_available_title">Actualización disponible</string>
+    <string name="update_available_body">Nexo %1$s está disponible. Toca para actualizar.</string>
+</resources>
