@@ -240,8 +240,8 @@ jobs:
           cat dist/RELEASE_NOTES.md >> "$GITHUB_STEP_SUMMARY"
 
       # Copias con nombre fijo (sin versión) para enlazar desde la web:
-      # https://github.com/Auralix-Studio/nexo/releases/latest/download/nexo-android.apk
-      # siempre descarga la última versión, sin pasar por la API de GitHub.
+      # https://dl.aurx.pro/nexo/apk/nexo-android.apk (R2, sin redirecciones) y
+      # https://github.com/Auralix-Studio/nexo/releases/latest/download/nexo-android.apk (espejo).
       - name: Copias con nombre estable
         run: |
           mkdir -p dist/latest
@@ -255,6 +255,51 @@ jobs:
           copy macos.zip          nexo-macos.zip
           copy linux-x64.tar.gz   nexo-linux-x64.tar.gz
           ls -la dist/latest
+
+      # Descargas directas HTTP 200 desde Cloudflare R2 (bucket global aurx-dl -> dl.aurx.pro/nexo/...).
+      # Se sube antes de actualizar version.json para que los archivos ya existan en CDN.
+      - name: Subir artefactos a Cloudflare R2 (aurx-dl)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: https://e607800cfece0c2b43e67f528937ff7d.r2.cloudflarestorage.com
+          R2_BUCKET: aurx-dl
+        run: |
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "::warning::Faltan R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY: se omite la subida a dl.aurx.pro."
+            exit 0
+          fi
+          upload_bin() {
+            local suffix="$1" folder="$2" stable="$3" ct="$4"
+            local name="nexo-${TAG}-${suffix}"
+            local src="dist/${name}"
+            if [ ! -f "$src" ]; then
+              echo "::warning::Falta $src para R2"
+              return 0
+            fi
+            aws s3 cp "$src" "s3://${R2_BUCKET}/nexo/releases/${TAG}/${folder}/${name}" \
+              --endpoint-url "$R2_ENDPOINT" --content-type "$ct"
+            aws s3 cp "s3://${R2_BUCKET}/nexo/releases/${TAG}/${folder}/${name}" \
+              "s3://${R2_BUCKET}/nexo/${folder}/${stable}" \
+              --endpoint-url "$R2_ENDPOINT" --content-type "$ct" --metadata-directive REPLACE
+          }
+          upload_bin universal.apk    apk     nexo-android.apk         application/vnd.android.package-archive
+          upload_bin arm64.apk        apk     nexo-android-arm64.apk   application/vnd.android.package-archive
+          upload_bin armv7.apk        apk     nexo-android-armv7.apk   application/vnd.android.package-archive
+          upload_bin x86_64.apk       apk     nexo-android-x86_64.apk  application/vnd.android.package-archive
+          upload_bin setup-x64.exe    windows nexo-windows-setup.exe   application/vnd.microsoft.portable-executable
+          upload_bin windows-x64.zip  windows nexo-windows-x64.zip     application/zip
+          upload_bin macos.zip        macos   nexo-macos.zip           application/zip
+          upload_bin linux-x64.tar.gz linux   nexo-linux-x64.tar.gz    application/gzip
+          for sum in SHA256SUMS.txt SHA256SUMS-windows.txt; do
+            if [ -f "dist/${sum}" ]; then
+              aws s3 cp "dist/${sum}" "s3://${R2_BUCKET}/nexo/releases/${TAG}/${sum}" \
+                --endpoint-url "$R2_ENDPOINT" --content-type "text/plain; charset=utf-8"
+              aws s3 cp "s3://${R2_BUCKET}/nexo/releases/${TAG}/${sum}" "s3://${R2_BUCKET}/nexo/${sum}" \
+                --endpoint-url "$R2_ENDPOINT" --content-type "text/plain; charset=utf-8" --metadata-directive REPLACE
+            fi
+          done
 
       - name: Crear release
         uses: softprops/action-gh-release@v3

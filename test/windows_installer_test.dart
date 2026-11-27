@@ -152,6 +152,20 @@ void main() {
       UpdateIntegrity.releaseAsset('$url?redirect=evil', tag, name),
       isFalse,
     );
+    const cdnUrl = 'https://dl.aurx.pro/nexo/releases/$tag/windows/$name';
+    expect(UpdateIntegrity.releaseAsset(cdnUrl, tag, name), isTrue);
+    expect(
+      UpdateIntegrity.releaseAsset(
+        'https://dl.aurx.pro/nexo/releases/$tag/apk/$name',
+        tag,
+        name,
+      ),
+      isFalse,
+    );
+    expect(
+      UpdateIntegrity.releaseAsset('$cdnUrl?token=1', tag, name),
+      isFalse,
+    );
   });
   test('PowerShell paths preserve apostrophes and dollar signs literally', () {
     expect(WindowsProcess.literal(r"C:\O'Brien\$data"), r"'C:\O''Brien\$data'");

@@ -188,7 +188,7 @@ class UpdateService extends ChangeNotifier {
       if (asset == null) return;
       await s.setUpdLatest(
         version: version,
-        url: asset.url,
+        url: asset.preferredUrl,
         size: asset.size,
         sha256: asset.sha256,
       );
@@ -256,20 +256,26 @@ class UpdateService extends ChangeNotifier {
     final ext = _extensionFromUrl(url) ?? '.apk';
     final dest = File(p.join(dir.path, 'nexo-$version$ext'));
     final part = File('${dest.path}.part');
-    final req = http.Request('GET', Uri.parse(url));
-    final res = await _http.send(req).timeout(const Duration(seconds: 30));
-    if (res.statusCode != 200) {
-      throw HttpException(
-        'GET $url devolvió ${res.statusCode}',
-        uri: Uri.parse(url),
-      );
+    final candidates = <String>[
+      url,
+      if (Uri.parse(url).host == UpdateConfig.cdnHost)
+        UpdateIntegrity.githubReleaseUrl('v$version', name),
+    ];
+    Object? lastError;
+    var downloaded = false;
+    for (final candidate in candidates) {
+      try {
+        await _downloadToFile(candidate, part);
+        downloaded = true;
+        break;
+      } catch (e) {
+        lastError = e;
+        debugPrint('[UpdateService] descarga falló desde $candidate: $e');
+        await _safeDelete(part);
+      }
     }
-    if (await part.exists()) await _safeDelete(part);
-    final sink = part.openWrite();
-    try {
-      await res.stream.timeout(const Duration(seconds: 30)).pipe(sink);
-    } finally {
-      await sink.close();
+    if (!downloaded) {
+      throw lastError ?? HttpException('No se pudo descargar $name');
     }
     if (size != null) {
       final len = await part.length();
@@ -290,6 +296,24 @@ class UpdateService extends ChangeNotifier {
     await part.rename(dest.path);
     await s.setUpdDownloaded(version, dest.path);
     await _purgeStaleApks(dir, keep: dest.path);
+  }
+
+  Future<void> _downloadToFile(String url, File part) async {
+    final req = http.Request('GET', Uri.parse(url));
+    final res = await _http.send(req).timeout(const Duration(seconds: 30));
+    if (res.statusCode != 200) {
+      throw HttpException(
+        'GET $url devolvió ${res.statusCode}',
+        uri: Uri.parse(url),
+      );
+    }
+    if (await part.exists()) await _safeDelete(part);
+    final sink = part.openWrite();
+    try {
+      await res.stream.timeout(const Duration(seconds: 30)).pipe(sink);
+    } finally {
+      await sink.close();
+    }
   }
 
   Future<void> _cleanupIfAlreadyInstalled() async {

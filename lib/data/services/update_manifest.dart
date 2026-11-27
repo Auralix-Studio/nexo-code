@@ -11,11 +11,17 @@ class UpdateAsset {
     required this.url,
     required this.size,
     required this.sha256,
+    this.cdnUrl,
   });
   final String name;
   final String url;
+  final String? cdnUrl;
   final int size;
   final String sha256;
+
+  /// Prefiere la descarga directa en Cloudflare R2 (HTTP 200 sin redirecciones)
+  /// y deja la URL de GitHub Releases como respaldo.
+  String get preferredUrl => cdnUrl ?? url;
 }
 
 /// `version.json`: lo publica el pipeline de release en el sitio y como
@@ -80,9 +86,15 @@ class UpdateManifest {
             !UpdateIntegrity.releaseAsset(url, tag, name as String)) {
           continue;
         }
+        final rawCdn = value['cdn_url'];
+        final cdnUrl =
+            rawCdn is String && UpdateIntegrity.releaseAsset(rawCdn, tag, name)
+            ? rawCdn
+            : null;
         assets[key as String] = UpdateAsset(
           name: name,
           url: url,
+          cdnUrl: cdnUrl,
           size: size,
           sha256: sha,
         );

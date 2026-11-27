@@ -11,16 +11,39 @@ class UpdateIntegrity {
         : null;
   }
 
+  static String? cdnFolderFor(String name) {
+    final n = name.toLowerCase();
+    if (n.endsWith('.apk')) return 'apk';
+    if (n.endsWith('.exe') || n.endsWith('-windows-x64.zip')) return 'windows';
+    if (n.endsWith('-macos.zip')) return 'macos';
+    if (n.endsWith('.tar.gz')) return 'linux';
+    return null;
+  }
+
+  static String githubReleaseUrl(String tag, String name) =>
+      'https://github.com/${UpdateConfig.repo}/releases/download/$tag/$name';
+
   static bool releaseAsset(String url, String tag, String name) {
     final uri = Uri.tryParse(url);
-    return uri != null &&
-        uri.scheme == 'https' &&
-        uri.host == 'github.com' &&
-        uri.userInfo.isEmpty &&
-        !uri.hasQuery &&
-        !uri.hasFragment &&
-        uri.path.toLowerCase() ==
-            '/${UpdateConfig.repo}/releases/download/$tag/$name'.toLowerCase();
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment) {
+      return false;
+    }
+    final path = uri.path.toLowerCase();
+    if (uri.host == 'github.com') {
+      return path ==
+          '/${UpdateConfig.repo}/releases/download/$tag/$name'.toLowerCase();
+    }
+    if (uri.host == UpdateConfig.cdnHost) {
+      final folder = cdnFolderFor(name);
+      if (folder == null) return false;
+      return path ==
+          '${UpdateConfig.cdnPrefix}/$tag/$folder/$name'.toLowerCase();
+    }
+    return false;
   }
 
   static Future<bool> verify(File file, String? expected, int? size) async {

@@ -134,6 +134,27 @@ def describe(name: str) -> str:
     return ""
 
 
+CDN_BASE = "https://dl.aurx.pro/nexo/releases"
+
+
+def cdn_folder(name: str) -> str | None:
+    n = name.lower()
+    if n.endswith(".apk"):
+        return "apk"
+    if n.endswith(".exe") or n.endswith("-windows-x64.zip"):
+        return "windows"
+    if n.endswith("-macos.zip"):
+        return "macos"
+    if n.endswith(".tar.gz"):
+        return "linux"
+    return None
+
+
+def cdn_url(tag: str, name: str) -> str | None:
+    folder = cdn_folder(name)
+    return f"{CDN_BASE}/{tag}/{folder}/{name}" if folder else None
+
+
 def cmd_notes(dist: pathlib.Path, version: str, repo: str) -> None:
     tag = f"v{version}"
     sums = read_sums(dist)
@@ -141,16 +162,18 @@ def cmd_notes(dist: pathlib.Path, version: str, repo: str) -> None:
     for p in artifacts(dist):
         size = p.stat().st_size
         url = f"https://github.com/{repo}/releases/download/{tag}/{p.name}"
+        direct_url = cdn_url(tag, p.name)
         sha = sums.get(p.name)
         label = describe(p.name)
         rows.append(
-            f"| [{p.name}]({url}) | {label} | {size / 1048576:.0f} MB | "
+            f"| [{p.name}]({direct_url or url}) | {label} | {size / 1048576:.0f} MB | "
             + (f"`{sha[:16]}…`" if sha else "—")
             + " |"
         )
-        meta_artifacts.append(
-            {"name": p.name, "size": size, "sizeMB": round(size / 1048576), "sha256": sha, "url": url}
-        )
+        entry = {"name": p.name, "size": size, "sizeMB": round(size / 1048576), "sha256": sha, "url": url}
+        if direct_url:
+            entry["cdn_url"] = direct_url
+        meta_artifacts.append(entry)
 
     body = [f"# Nexo {version}", "", neutral(changelog_section(version)), ""]
     if rows:
@@ -282,7 +305,10 @@ def cmd_manifest(dist: pathlib.Path, version: str, min_build: int | None) -> Non
     for a in meta["artifacts"]:
         for suffix, key in MANIFEST_KEYS.items():
             if a["name"].lower() == f"nexo-v{version}-{suffix}" and a.get("sha256"):
-                assets[key] = {k: a[k] for k in ("name", "url", "size", "sha256")}
+                entry = {k: a[k] for k in ("name", "url", "size", "sha256")}
+                if a.get("cdn_url"):
+                    entry["cdn_url"] = a["cdn_url"]
+                assets[key] = entry
     if "android-universal" not in assets or "windows-x64" not in assets:
         raise SystemExit("version.json sin el APK universal o el instalador de Windows")
     manifest = {

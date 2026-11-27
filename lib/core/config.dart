@@ -1,5 +1,7 @@
 class UpdateConfig {
   static const String repo = 'auralix-studio/nexo';
+  static const String cdnHost = 'dl.aurx.pro';
+  static const String cdnPrefix = '/nexo/releases';
 
   /// Lo publica el release en el sitio (GitHub Pages, servido por CDN). La
   /// revisión diaria nativa de Android usa la misma URL (UpdateCheckJob.kt).
