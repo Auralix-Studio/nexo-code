@@ -38,7 +38,7 @@ class ErrorHandler {
     } on StaleSessionException {
       rethrow;
     } on SessionExpiredException {
-      // El logout ya lo disparó BackendClient (onSessionInvalid), fuente única.
+      // El logout ya lo disparó SigmaClient (onUnauthorized), fuente única.
       // Aquí NO cerramos sesión otra vez: solo intentamos mostrar el caché
       // durante la transición a la pantalla de login.
       debugPrint('ErrorHandler: session expired in $operationName.');
@@ -104,13 +104,12 @@ class ErrorHandler {
   }
 
   /// Ejecuta la operación remota con, como mucho, 1 reintento ante fallos
-  /// que no cargan al servidor: la petición no llegó (sin conexión) o el
-  /// backend respondió un 5xx propio. NO se reintenta:
-  /// - un timeout: el servidor sigue procesando la primera petición, y
-  ///   repetirla duplica el trabajo justo cuando la universidad está lenta;
-  /// - `503 upstream_unavailable` ni un 504: la universidad está caída o
-  ///   saturada;
-  /// - la sesión no verificable (`auth_unavailable`): ya se intentó renovar.
+  /// transitorios que no sobrecargan los servidores universitarios: sin
+  /// conexión o un 5xx recuperable. NO se reintenta:
+  /// - un timeout: el servidor puede seguir procesando la primera petición y
+  ///   repetirla duplica la carga cuando está lento;
+  /// - `503` con `upstream_unavailable` ni `504`: el servidor está saturado;
+  /// - `auth_unavailable`: ya se intentó renovar la sesión.
   /// El reintento espera con backoff exponencial y jitter, o lo que pida el
   /// servidor en `Retry-After` (si pide más de [maxRetryAfter], no se
   /// reintenta).
@@ -147,8 +146,8 @@ class ErrorHandler {
   static const _baseDelay = Duration(milliseconds: 500);
   static final _random = Random();
 
-  /// Solo los 5xx del propio backend: ni la universidad caída
-  /// (`upstream_unavailable`) ni el gateway que se cansó de esperar (504).
+  /// Solo los 5xx transitorios: no reintentar cuando el servidor está
+  /// saturado (`upstream_unavailable`) o agotó el tiempo de espera (504).
   static bool isRetryableServerError(ServerException e) =>
       e.status >= 500 && e.status != 504 && !e.isUpstreamUnavailable;
 

@@ -10,6 +10,7 @@ class UpdateConfig {
   /// El mismo archivo, subido al último release.
   static const String manifestFallbackUrl =
       'https://github.com/$repo/releases/latest/download/version.json';
+
   static bool isWindowsAsset(String name) {
     final n = name.toLowerCase();
     return RegExp(r'^nexo-v\d+\.\d+\.\d+-setup-x64\.exe$').hasMatch(n);
@@ -26,6 +27,25 @@ class AppConfig {
   static const String appVersion = '2.1.0';
   static const int appBuild = 35;
 
+  /// SIGMA UPLA (autenticación institucional, módulo docente y servicios
+  /// compartidos como Wi-Fi y publicaciones).
+  static const String apiBaseUrl = 'https://sigma.upla.edu.pe/api';
+
+  /// Intranet UPLA (portal principal para estudiantes: matrícula, horario,
+  /// notas, récord académico y pagos).
+  static const String intranetBaseUrl = 'https://intranet.upla.edu.pe';
+
+  /// Centro de Idiomas UPLA (para estudiantes).
+  static const String idiomasAuthBaseUrl = 'https://services.upla.edu.pe';
+  static const String idiomasApiBaseUrl = 'https://apidiomas.upla.edu.pe';
+
+  static const String nomSys = 'SIGMA';
+  static const Duration httpTimeout = Duration(seconds: 30);
+  static const Duration idiomasTimeout = Duration(seconds: 15);
+  static const String userAgent =
+      'Nexo-UPLA/$appVersion (Flutter; multiplatform)';
+  static const String tipDI = '12';
+
   /// Foto institucional. Igual que el cliente oficial de SIGMA: los códigos
   /// de alumno (7 caracteres, p. ej. U01025B) están en `FotosAlum/037000…`;
   /// los de docente (DNI de 8 dígitos) en `PhotD/…`.
@@ -38,28 +58,10 @@ class AppConfig {
 }
 
 class LegalTerms {
-  // v6: avisos de notas al registrar el docente (FCM) y caché temporal en el
-  // servidor.
-  // v5: la app solo habla con la API de Nexo (Azure + MongoDB Atlas), que
-  // inicia sesión en la UPLA en nombre del usuario sin guardar contraseñas.
-  //
-  // Es la versión que viaja con la app (textos en assets/legal/). La vigente
-  // la publica el backend (`GET /legal`, `Nexo.Legal`): si es mayor, se pide
-  // aceptarla sin esperar una actualización (ver LegalUpdates).
-  static const int version = 6;
-  static final DateTime updatedAt = DateTime(2026, 11, 15);
-}
-
-/// Nexo's own API (repository nexo-backend): the only server the app talks
-/// to. It reads SIGMA, the Intranet and the Language Center on the app's
-/// behalf.
-class BackendConfig {
-  static const String baseUrl = String.fromEnvironment(
-    'NEXO_BACKEND_URL',
-    defaultValue: 'https://api.nexo.aurx.pro',
-  );
-  static String get apiBaseUrl => '$baseUrl/api/v1';
-  // El servidor se apaga sin uso y tarda hasta ~30 s en despertar: la
-  // primera petición necesita margen.
-  static const Duration timeout = Duration(seconds: 45);
+  // v7: retorno a arquitectura 100 % directa sin servidor intermedio. Las
+  // credenciales y los datos académicos se guardan solo en el dispositivo y
+  // las consultas van directamente a los servicios de la UPLA (Intranet,
+  // SIGMA y Centro de Idiomas).
+  static const int version = 7;
+  static final DateTime updatedAt = DateTime(2026, 11, 26);
 }

@@ -11,8 +11,8 @@ import 'package:nexo/l10n/app_localizations.dart';
 import 'package:nexo/l10n/quechua_fallback.dart';
 import 'package:nexo/core/festivity/festivity.dart';
 import 'package:nexo/features/festivity/widgets/fiestas_patrias_effects.dart';
-import 'package:nexo/core/win_setup_service.dart';
-import 'package:nexo/core/windows_startup.dart';
+import 'package:nexo/platform/windows/win_setup_service.dart';
+import 'package:nexo/platform/windows/windows_startup.dart';
 import 'package:nexo/features/settings/setup_view.dart';
 import 'package:nexo/features/settings/install_dialog.dart';
 import 'package:nexo/shared/widgets/custom_title_bar.dart';
@@ -21,25 +21,24 @@ import 'package:nexo/core/config.dart';
 import 'package:nexo/core/design/theme.dart';
 import 'package:nexo/core/design/theme_controller.dart';
 import 'package:nexo/core/error_handler.dart';
+import 'package:nexo/core/shortcuts.dart';
 import 'package:nexo/core/storage.dart';
 import 'package:nexo/data/app_store.dart';
-import 'package:nexo/data/services/directory_service.dart';
 import 'package:nexo/data/local/cache_manager.dart';
-import 'package:nexo/data/services/connectivity_service.dart';
-import 'package:nexo/data/services/home_widget_service.dart';
-import 'package:nexo/data/services/notification_service.dart';
-import 'package:nexo/data/services/push_firebase.dart';
-import 'package:nexo/data/services/push_service.dart';
-import 'package:nexo/data/services/session.dart';
-import 'package:nexo/core/shortcuts.dart';
-import 'package:nexo/data/repositories/nexo_repository.dart';
-import 'package:nexo/data/remote/backend_client.dart';
-import 'package:nexo/core/session_scope.dart';
+import 'package:nexo/data/remote/intranet_client.dart';
 import 'package:nexo/data/remote/secure_http.dart';
-import 'package:nexo/data/services/update_service.dart';
+import 'package:nexo/data/remote/sigma_client.dart';
+import 'package:nexo/data/repositories/idiomas_repository.dart';
+import 'package:nexo/data/repositories/intranet_repository.dart';
+import 'package:nexo/data/repositories/sigma_repository.dart';
+import 'package:nexo/data/repositories/teacher_repository.dart';
+import 'package:nexo/data/services/connectivity_service.dart';
+import 'package:nexo/data/services/session.dart';
+import 'package:nexo/platform/notifications/notification_service.dart';
+import 'package:nexo/platform/updates/update_service.dart';
+import 'package:nexo/platform/widgets/home_widget_service.dart';
 import 'package:nexo/features/auth/account_switcher.dart';
 import 'package:nexo/features/auth/login_screen.dart';
-import 'package:nexo/features/legal/legal_updates.dart';
 import 'package:nexo/features/legal/terms_screen.dart';
 import 'package:nexo/features/onboarding/onboarding_screen.dart';
 
@@ -122,29 +121,37 @@ Future<void> main(List<String> args) async {
   // del sistema: es peor arrancar sin app que arrancar sin ese extra.
   final secureHttp =
       await _startupValue('http', createSecureClient) ?? http.Client();
-  // La app solo habla con la API de Nexo: un cliente, una sesión.
-  final scope = SessionScope();
-  final backend = BackendClient(transport: secureHttp, scope: scope);
-  final session = SessionService(client: backend);
+  // Conexión directa a la UPLA sin servidor intermedio:
+  // - SIGMA: docentes + autenticación institucional y servicios compartidos.
+  // - Intranet e Idiomas: estudiantes.
+  final api = SigmaClient(transport: secureHttp);
+  final repo = SigmaRepository(api);
+  final session = SessionService(apiClient: api, repo: repo);
   final connectivity = ConnectivityService(httpClient: secureHttp);
-  final cache = CacheManager(scope: scope);
+  final cache = CacheManager(scope: api.scope);
   final errorHandler = ErrorHandler(
     connectivity: connectivity,
     session: session,
   );
-  // El ping a /status: cada 3 min en primer plano, al volver y tras un
-  // error de red; en segundo plano (o minimizada) se detiene.
+  // Diagnóstico de conectividad: cada 3 min solo en primer plano, al volver
+  // y tras un error de red; se detiene en segundo plano (o minimizada).
   errorHandler.onNetworkError = connectivity.reportNetworkError;
   connectivity.bindLifecycle();
-  final directory = DirectoryService(client: backend);
-  // Versión vigente de los documentos legales, publicada por el backend.
-  final legal = LegalUpdates.backend(backend);
+
+  final intranet = IntranetRepository(
+    IntranetClient(transport: secureHttp, scope: api.scope),
+  );
+  final teacher = TeacherRepository(api);
+  final idiomas = IdiomasRepository(client: secureHttp, scope: api.scope);
   final store = AppStore(
-    NexoRepository(directory),
+    repo,
     cache: cache,
     errorHandler: errorHandler,
     connectivity: connectivity,
-    scope: scope,
+    intranet: intranet,
+    teacher: teacher,
+    idiomas: idiomas,
+    scope: api.scope,
   );
   final theme = ThemeController()..load();
   // Sin esperar: el splash usa su propia fuente y, cuando esta termina de
@@ -154,28 +161,15 @@ Future<void> main(List<String> args) async {
   final updater = UpdateService(httpClient: secureHttp);
   store.onGradeChange = (course, grade) =>
       NotificationService.instance.showGradeChanged(course, grade);
-  // Push de notas (solo Android y solo estudiantes). Firebase se inicializa
-  // en `_bootstrap`; aquí solo se conecta con la sesión.
-  final push = PushService(
-    client: backend,
-    transport: FirebasePushTransport(),
-    presenter: const LocalPushPresenter(),
-  );
-  PushService.instance = push;
-  void openGrades() => ShortcutService.instance.open(AppShortcutType.grades);
-  push.onOpenGrades = openGrades;
-  NotificationService.instance.onOpenGradesTap = openGrades;
-  session.onSigningOut = push.signingOut;
+  NotificationService.instance.onOpenGradesTap = () =>
+      ShortcutService.instance.open(AppShortcutType.grades);
   session.addListener(() {
-    final student =
-        session.isAuthenticated && !(session.user?.isTeacher ?? false);
-    push.sessionChanged(
-      studentAccount: student ? session.currentAccount : null,
+    connectivity.setTeacherMode(
+      session.isAuthenticated && (session.user?.isTeacher ?? false),
     );
   });
   session.onSessionEnded = () async {
     final cleared = store.clear(invalidateSession: false);
-    directory.reset();
     await Future.wait<void>([
       cleared,
       widgets.sync(store),
@@ -194,21 +188,13 @@ Future<void> main(List<String> args) async {
       finishedSubjects: store.finishedSubjectsThisTerm,
     );
   });
-  // Pintar ANTES de tocar red o disco. La certificación de la Microsoft Store
-  // rechazó la 1.6.3.0 (10.1.2.10 Functionality) con «the product does not
-  // display any content at launch»: antes de este `runApp` se hacía una docena
-  // de `await` —entre ellos un ping a SIGMA y otro a la Intranet, 6 s cada
-  // uno— y en una máquina que no alcanza los servidores de la UPLA la ventana
-  // se quedaba vacía. Ahora la primera pantalla aparece de inmediato y todo lo
-  // demás ocurre por detrás, tolerando fallos.
+  // Pintar ANTES de tocar red o disco.
   runApp(
     NexoApp(
       session: session,
       store: store,
       theme: theme,
       connectivity: connectivity,
-      directory: directory,
-      legal: legal,
       isSetup: isSetup,
       isUninstall: isUninstall,
     ),
@@ -222,7 +208,6 @@ Future<void> main(List<String> args) async {
     store: store,
     widgets: widgets,
     updater: updater,
-    push: push,
   );
   if (!isSetup) unawaited(_startPortable!());
 }
@@ -252,16 +237,15 @@ Future<void> _bootstrap({
   required AppStore store,
   required HomeWidgetService widgets,
   required UpdateService updater,
-  required PushService push,
 }) async {
-  // El caché va primero porque la sesión depende de él: al resolverse avisa a
-  // sus oyentes y, si resulta que no hay sesión, el store limpia el caché. Es
-  // disco local y no red, así que no es lo que dejaba la ventana en blanco.
   final cacheReady = await _startupStep('cache', cache.init);
 
   await _startupStep('session', session.bootstrap);
   // Si no se pudo decidir, a login: nunca dejar el splash colgado.
   session.resolveUnknownAsUnauthenticated();
+  connectivity.setTeacherMode(
+    session.isAuthenticated && (session.user?.isTeacher ?? false),
+  );
 
   if (cacheReady && session.isAuthenticated) {
     await _startupStep('hydrate', store.hydrateFromCache);
@@ -280,10 +264,6 @@ Future<void> _bootstrap({
       finishedSubjects: store.finishedSubjectsThisTerm,
     );
   }
-
-  // Después de las notificaciones locales: el canal de notas se crea con
-  // ellas. Si Firebase falla, la app sigue igual, sin push.
-  await _startupStep('push', push.init);
 
   _startupStepSync('shortcuts', ShortcutService.instance.init);
 
@@ -329,19 +309,15 @@ class NexoApp extends StatelessWidget {
     required this.store,
     required this.theme,
     required this.connectivity,
-    required this.directory,
     required this.isSetup,
     required this.isUninstall,
-    this.legal,
   });
   final SessionService session;
   final AppStore store;
   final ThemeController theme;
   final ConnectivityService connectivity;
-  final DirectoryService directory;
   final bool isSetup;
   final bool isUninstall;
-  final LegalUpdates? legal;
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -375,11 +351,9 @@ class NexoApp extends StatelessWidget {
           },
           theme: NexoTheme.light(fontFamily: theme.fontFamily),
           home: _Gate(
-            legal: legal,
             session: session,
             store: store,
             theme: theme,
-            directory: directory,
             connectivity: connectivity,
             isSetup: isSetup,
             isUninstall: isUninstall,
@@ -396,24 +370,20 @@ class _Gate extends StatefulWidget {
     required this.store,
     required this.theme,
     required this.connectivity,
-    required this.directory,
     required this.isSetup,
     required this.isUninstall,
-    this.legal,
   });
   final SessionService session;
   final AppStore store;
   final ThemeController theme;
   final ConnectivityService connectivity;
-  final DirectoryService directory;
   final bool isSetup;
   final bool isUninstall;
-  final LegalUpdates? legal;
   @override
   State<_Gate> createState() => _GateState();
 }
 
-class _GateState extends State<_Gate> with WidgetsBindingObserver {
+class _GateState extends State<_Gate> {
   bool _accepted = AppStorage.instance.acceptedTerms;
   bool _seenOnboarding = AppStorage.instance.seenOnboarding;
   late bool _isSetup = widget.isSetup;
@@ -421,12 +391,9 @@ class _GateState extends State<_Gate> with WidgetsBindingObserver {
   InstallOptions? _installOptions;
   bool _minSplashDone = false;
 
-  SessionStatus? _lastStatus;
-
   @override
   void initState() {
     super.initState();
-    _watchLegal();
     final active = FestivityService.active(DateTime.now());
     final isFiestasPatrias =
         AppStorage.instance.festivityDecor &&
@@ -441,61 +408,8 @@ class _GateState extends State<_Gate> with WidgetsBindingObserver {
     }
   }
 
-  // Documentos legales: la versión vigente la publica el backend, así que
-  // un cambio llega sin actualizar la app. Se consulta al abrir y al volver
-  // (LegalUpdates limita a una vez por hora); si hay una versión nueva se
-  // vuelve a pedir la aceptación. La constancia en el servidor se envía en
-  // cuanto hay sesión.
-  void _watchLegal() {
-    final legal = widget.legal;
-    if (legal == null || widget.isUninstall) return;
-    WidgetsBinding.instance.addObserver(this);
-    legal.addListener(_onLegalChanged);
-    widget.session.addListener(_onSessionChanged);
-    unawaited(legal.check());
-  }
-
-  @override
-  void dispose() {
-    if (widget.legal != null && !widget.isUninstall) {
-      WidgetsBinding.instance.removeObserver(this);
-      widget.legal!.removeListener(_onLegalChanged);
-      widget.session.removeListener(_onSessionChanged);
-    }
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(widget.legal?.check());
-  }
-
-  void _onLegalChanged() {
-    final accepted = AppStorage.instance.acceptedTerms;
-    if (mounted && accepted != _accepted) {
-      setState(() => _accepted = accepted);
-    }
-  }
-
-  void _onSessionChanged() {
-    final status = widget.session.status;
-    if (status == _lastStatus) return;
-    _lastStatus = status;
-    final legal = widget.legal!;
-    if (status == SessionStatus.authenticated) {
-      unawaited(legal.syncAcceptance());
-    } else if (status == SessionStatus.unauthenticated) {
-      unawaited(legal.signedOut());
-    }
-  }
-
   Future<void> _acceptTerms() async {
-    final legal = widget.legal;
-    if (legal != null) {
-      await legal.accept();
-    } else {
-      await AppStorage.instance.setAcceptedTerms(true);
-    }
+    await AppStorage.instance.setAcceptedTerms(true);
     if (mounted) setState(() => _accepted = true);
   }
 
@@ -560,14 +474,10 @@ class _GateState extends State<_Gate> with WidgetsBindingObserver {
     String key;
     if (!_accepted) {
       key = 'terms';
-      final legal = widget.legal;
       gated = TermsScreen(
-        // Quien ya había aceptado una versión anterior no está "empezando":
-        // está viendo unos términos que cambiaron.
+        // Quien ya había aceptado una versión anterior está viendo términos
+        // actualizados, no empezando desde cero.
         isUpdate: AppStorage.instance.acceptedTermsVersion > 0,
-        version: AppStorage.instance.requiredTermsVersion,
-        changes: legal?.changes ?? const [],
-        onlineDocuments: legal?.onlineDocuments ?? const [],
         onAccept: _acceptTerms,
       );
     } else {
@@ -605,7 +515,6 @@ class _GateState extends State<_Gate> with WidgetsBindingObserver {
                 session: widget.session,
                 theme: widget.theme,
                 connectivity: widget.connectivity,
-                directory: widget.directory,
               ),
               SessionStatus.unauthenticated => LoginScreen(
                 session: widget.session,

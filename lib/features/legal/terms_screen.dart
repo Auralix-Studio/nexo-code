@@ -4,10 +4,8 @@ import 'package:nexo/core/design/breakpoints.dart';
 import 'package:nexo/core/design/theme.dart';
 import 'package:nexo/core/design/tokens.dart';
 import 'package:nexo/features/legal/legal_document_screen.dart';
-import 'package:nexo/features/legal/legal_updates.dart';
 import 'package:nexo/l10n/app_localizations.dart';
 import 'package:nexo/shared/widgets/app_logo.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class _Item {
   final IconData icon;
@@ -17,8 +15,6 @@ class _Item {
   const _Item(this.icon, this.title, this.body, this.color);
 }
 
-/// El orden importa: primero qué es Nexo, luego a dónde van tus datos, luego
-/// lo que implica ver los de otras personas, y al final lo formal.
 List<_Item> _items(AppLocalizations l) => <_Item>[
   _Item(
     Icons.info_outline,
@@ -31,24 +27,6 @@ List<_Item> _items(AppLocalizations l) => <_Item>[
     l.termsItemPrivacyTitle,
     l.termsItemPrivacyBody,
     NexoTheme.accent,
-  ),
-  _Item(
-    Icons.groups_outlined,
-    l.termsItemDirectoryTitle,
-    l.termsItemDirectoryBody,
-    NexoTheme.info,
-  ),
-  _Item(
-    Icons.policy_outlined,
-    l.termsItemThirdPartyTitle,
-    l.termsItemThirdPartyBody,
-    NexoTheme.warning,
-  ),
-  _Item(
-    Icons.science_outlined,
-    l.termsItemDemoDataTitle,
-    l.termsItemDemoDataBody,
-    NexoTheme.warning,
   ),
   _Item(
     Icons.devices_outlined,
@@ -95,30 +73,16 @@ List<_Item> _items(AppLocalizations l) => <_Item>[
 ];
 
 class TermsScreen extends StatelessWidget {
-  const TermsScreen({
-    super.key,
-    this.onAccept,
-    this.isUpdate = false,
-    this.version,
-    this.changes = const [],
-    this.onlineDocuments = const [],
-  });
+  const TermsScreen({super.key, this.onAccept, this.isUpdate = false});
+
   final VoidCallback? onAccept;
-
-  /// Versión que se acepta; por defecto, la que trae la app.
-  final int? version;
-
-  /// Resumen de cambios que publicó el backend (`GET /legal`).
-  final List<String> changes;
-
-  /// Documentos en la web, cuando son más nuevos que los que trae la app.
-  final List<OnlineLegalDoc> onlineDocuments;
 
   /// El usuario ya había aceptado una versión anterior: conviene decírselo en
   /// vez de darle la bienvenida como si fuera la primera vez.
   final bool isUpdate;
 
   bool get _isGate => onAccept != null;
+
   @override
   Widget build(BuildContext context) {
     final isDesktop = context.isDesktop;
@@ -127,9 +91,6 @@ class TermsScreen extends StatelessWidget {
       isGate: _isGate,
       isUpdate: isUpdate,
       onAccept: onAccept,
-      version: version ?? LegalTerms.version,
-      changes: changes,
-      onlineDocuments: onlineDocuments,
     );
     if (isDesktop && _isGate) {
       return Scaffold(
@@ -169,17 +130,12 @@ class _Content extends StatelessWidget {
   final bool isGate;
   final bool isUpdate;
   final VoidCallback? onAccept;
-  final int version;
-  final List<String> changes;
-  final List<OnlineLegalDoc> onlineDocuments;
   const _Content({
     required this.isGate,
     required this.isUpdate,
     required this.onAccept,
-    required this.version,
-    required this.changes,
-    required this.onlineDocuments,
   });
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -241,11 +197,7 @@ class _Content extends StatelessWidget {
                 const Gap(AppSpacing.xxl),
               ],
               if (isGate && isUpdate) ...[
-                _UpdatedBanner(
-                  text: l.termsUpdatedNotice,
-                  changes: changes,
-                  changesTitle: l.termsChangesTitle,
-                ),
+                _UpdatedBanner(text: l.termsUpdatedNotice),
                 const Gap(AppSpacing.lg),
               ],
               for (final it in _items(l)) ...[
@@ -253,13 +205,13 @@ class _Content extends StatelessWidget {
                 const Gap(AppSpacing.md),
               ],
               const Gap(AppSpacing.sm),
-              _DocumentsCard(onlineDocuments: onlineDocuments),
+              const _DocumentsCard(),
               const Gap(AppSpacing.md),
               const Gap(AppSpacing.sm),
               Center(
                 child: Text(
                   l.termsVersionLine(
-                    '$version',
+                    '${LegalTerms.version}',
                     MaterialLocalizations.of(
                       context,
                     ).formatFullDate(LegalTerms.updatedAt),
@@ -356,27 +308,12 @@ class _Content extends StatelessWidget {
   }
 }
 
-/// Aviso de que los términos cambiaron. Solo se muestra a quien ya había
-/// aceptado una versión anterior.
 class _UpdatedBanner extends StatelessWidget {
-  const _UpdatedBanner({
-    required this.text,
-    required this.changes,
-    required this.changesTitle,
-  });
+  const _UpdatedBanner({required this.text});
   final String text;
-
-  /// Qué cambió, según el backend. Sin él se muestra [text].
-  final List<String> changes;
-  final String changesTitle;
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(
-      fontSize: AppFont.small,
-      height: 1.45,
-      color: NexoTheme.textSecondary,
-    );
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
@@ -394,24 +331,14 @@ class _UpdatedBanner extends StatelessWidget {
           ),
           const Gap.h(AppSpacing.md),
           Expanded(
-            child: changes.isEmpty
-                ? Text(text, style: style)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        changesTitle,
-                        style: style.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: NexoTheme.textPrimary,
-                        ),
-                      ),
-                      for (final change in changes) ...[
-                        const Gap(AppSpacing.xs),
-                        Text('•  $change', style: style),
-                      ],
-                    ],
-                  ),
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: AppFont.small,
+                height: 1.45,
+                color: NexoTheme.textSecondary,
+              ),
+            ),
           ),
         ],
       ),
@@ -422,6 +349,7 @@ class _UpdatedBanner extends StatelessWidget {
 class _SectionCard extends StatelessWidget {
   final _Item item;
   const _SectionCard({required this.item});
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -476,17 +404,11 @@ class _SectionCard extends StatelessWidget {
 
 /// Acceso a los documentos completos: el resumen de arriba no los reemplaza.
 class _DocumentsCard extends StatelessWidget {
-  const _DocumentsCard({required this.onlineDocuments});
-
-  /// Si hay versión más nueva en la web, se abren esos y no los de la app.
-  final List<OnlineLegalDoc> onlineDocuments;
+  const _DocumentsCard();
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    // Material (no DecoratedBox): los ListTile pintan su fondo y el efecto al
-    // tocar en el Material más cercano; con un DecoratedBox de color encima
-    // quedaban ocultos y Flutter lo marca como error.
     return Material(
       color: NexoTheme.surface,
       shape: RoundedRectangleBorder(
@@ -513,45 +435,26 @@ class _DocumentsCard extends StatelessWidget {
               ),
             ),
           ),
-          for (final doc in onlineDocuments)
+          for (final doc in LegalDoc.values)
             ListTile(
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.xl,
               ),
-              leading: Icon(Icons.open_in_new, color: NexoTheme.primary),
+              leading: Icon(doc.icon, color: NexoTheme.primary),
               title: Text(
-                doc.title,
+                doc.title(l),
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   color: NexoTheme.textPrimary,
                 ),
               ),
-              onTap: () => launchUrl(
-                Uri.parse(doc.url),
-                mode: LaunchMode.externalApplication,
+              subtitle: Text(doc.subtitle(l)),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: NexoTheme.textMuted,
               ),
+              onTap: () => LegalDocumentScreen.open(context, doc),
             ),
-          if (onlineDocuments.isEmpty)
-            for (final doc in LegalDoc.values)
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xl,
-                ),
-                leading: Icon(doc.icon, color: NexoTheme.primary),
-                title: Text(
-                  doc.title(l),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: NexoTheme.textPrimary,
-                  ),
-                ),
-                subtitle: Text(doc.subtitle(l)),
-                trailing: Icon(
-                  Icons.chevron_right_rounded,
-                  color: NexoTheme.textMuted,
-                ),
-                onTap: () => LegalDocumentScreen.open(context, doc),
-              ),
           const Gap(AppSpacing.sm),
         ],
       ),
@@ -561,6 +464,7 @@ class _DocumentsCard extends StatelessWidget {
 
 class _BrandPane extends StatelessWidget {
   const _BrandPane();
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);

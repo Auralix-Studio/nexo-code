@@ -21,8 +21,10 @@ abstract final class FreshnessTtl {
   static const profile = Duration(hours: 6);
   static const schedule = Duration(hours: 6);
   static const grades = Duration(minutes: 5);
+  static const record = Duration(hours: 6);
   static const payments = Duration(minutes: 15);
   static const languages = Duration(hours: 1);
+  static const publications = Duration(minutes: 30);
   static const teacherRoster = Duration(minutes: 3);
 
   /// [freshness] todavía vale para [ttl] en [now]: llegó bien (no es un

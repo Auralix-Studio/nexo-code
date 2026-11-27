@@ -284,7 +284,9 @@
   "connectivityStatusTitle": "Estado de Conexión",
   "connectivityDiagnosticsSubtitle": "Diagnóstico en tiempo real",
   "connectivityInternet": "Conexión a Internet",
-  "connectivityNexo": "Servidor de Nexo",
+  "connectivityIntranet": "Intranet UPLA",
+  "connectivitySigma": "SIGMA UPLA",
+  "connectivityIdiomas": "Centro de Idiomas",
   "connectivityBackupNote": "Los datos locales de respaldo se usarán automáticamente cuando no haya conexión con los servidores.",
   "connectivityOnline": "En línea",
   "connectivityOffline": "Caído",
@@ -651,7 +653,7 @@
     }
   },
   "termsItemRightsTitle": "Derechoykikuna",
-  "termsItemRightsBody": "Willasqaykikunata qawanki, allichanki utaq pichanki, hinaspa mayqin pachapipas Ajustespi permisoykita qichunki. Soporte sectionmanta qillqamuwayku.",
+  "termsItemRightsBody": "Willasqaykikunaqa makinaykipim kachkan, chayraykum qam kamachinki: qawanki, UPLA sistemapi allichanki utaq lluqsispa pichanki. Soportemanta qillqamuwayku.",
   "docenteSearchStudent": "Yachaqaqta maskay…",
   "tabMarcacion": "Marcación",
   "titleMarcacion": "Ñuqap marcaciónniy",
@@ -693,8 +695,8 @@
   "tchGradeDraftSaved": "Borrador guardado en tu dispositivo. Aún no se envía a SIGMA.",
   "tchGradeLockedDraftHint": "Unidad cerrada en SIGMA: puedes anotar en borrador y enviarlo cuando se habilite.",
   "gradesPromedioCiclo": "Promedio del ciclo",
-  "settingsPushGrades": "Nota willakuykuna",
-  "settingsPushGradesSubtitle": "Te avisamos al instante cuando un docente registra una nota.",
-  "settingsPushGradesError": "No se pudo cambiar. Revisa tu conexión e inténtalo de nuevo.",
-  "settingsPushGradesLoadError": "No se pudo consultar. Toca para reintentar."
+  "termsItemPrivacyBody": "Llaveykikunapas yachay willasqaykikunapas makinallaykipim qipan. Nexoqa mana chawpi servidoryuqchu: chiqallanmi UPLA sistemakunaman (Intranet, SIGMA, Idiomas) tinkin. Musuq versionta qawanallanpaqmi GitHubta qawan. Mana qatuq willakuykuna kanchu.",
+  "termsItemSecurityBody": "Llapanmi cifrado (TLS) purin. Makinaykipiqa allin waqaychasqam llaveykikuna qipan. Lluqsispaykiqa llapan llaveykikunapas cachepas pichakunmi.",
+  "termsUpdatedNotice": "Qillqakunata musuqyachirqayku: Nexoqa chiqallanmi makinaykimanta UPLA sistemakunaman tinkin, mana chawpi servidoryuq. Qallarinaykipaq ñawinchay.",
+  "termsItemChangesBody": "Imapas hatun kaq tikrakuptinqa musuq qillqata rikuchisqaykiku qallarinaykipaq. Mayqin pachapipas Perfilmanta kutispa ñawinchawaq."
 }

@@ -4,13 +4,13 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
-import 'package:nexo/core/update_integrity.dart';
-import 'package:nexo/data/services/update_manifest.dart';
+import 'package:nexo/platform/updates/update_integrity.dart';
+import 'package:nexo/platform/updates/update_manifest.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:nexo/core/config.dart';
 import 'package:nexo/core/storage.dart';
-import 'package:nexo/data/services/notification_service.dart';
+import 'package:nexo/platform/notifications/notification_service.dart';
 
 enum UpdateState { unsupported, unknown, upToDate, available, ready }
 

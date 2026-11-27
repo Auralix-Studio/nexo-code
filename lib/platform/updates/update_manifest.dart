@@ -1,4 +1,4 @@
-import 'package:nexo/core/update_integrity.dart';
+import 'package:nexo/platform/updates/update_integrity.dart';
 
 import 'update_target_web.dart'
     if (dart.library.ffi) 'update_target_io.dart'

@@ -658,14 +658,14 @@ class AppLocalizationsQu extends AppLocalizations {
 
   @override
   String get termsItemPrivacyBody =>
-      'La app solo habla con la API de Nexo (api.nexo.aurx.pro), alojada en Microsoft Azure con MongoDB Atlas como base de datos. La API inicia sesión en SIGMA, la Intranet y el Centro de Idiomas en tu nombre: tu contraseña se usa una vez y nunca se guarda en el servidor. Las sesiones de la universidad se guardan cifradas y se borran al cerrar sesión. No hay publicidad ni analítica.';
+      'Llaveykikunapas yachay willasqaykikunapas makinallaykipim qipan. Nexoqa mana chawpi servidoryuqchu: chiqallanmi UPLA sistemakunaman (Intranet, SIGMA, Idiomas) tinkin. Musuq versionta qawanallanpaqmi GitHubta qawan. Mana qatuq willakuykuna kanchu.';
 
   @override
   String get termsItemSecurityTitle => 'Seguridad';
 
   @override
   String get termsItemSecurityBody =>
-      'Todo viaja cifrado (TLS). En el servidor, las sesiones de la universidad se cifran con AES-256-GCM, las peticiones tienen límites y las acciones sensibles quedan en un registro de auditoría. En el dispositivo, las credenciales se guardan en el almacén seguro del sistema (en el navegador, solo en memoria). Cerrar sesión borra las sesiones del servidor, las credenciales y la caché.';
+      'Llapanmi cifrado (TLS) purin. Makinaykipiqa allin waqaychasqam llaveykikuna qipan. Lluqsispaykiqa llapan llaveykikunapas cachepas pichakunmi.';
 
   @override
   String get termsItemResponsibleTitle => 'Uso responsable';
@@ -903,7 +903,13 @@ class AppLocalizationsQu extends AppLocalizations {
   String get connectivityInternet => 'Conexión a Internet';
 
   @override
-  String get connectivityNexo => 'Servidor de Nexo';
+  String get connectivityIntranet => 'Intranet UPLA';
+
+  @override
+  String get connectivitySigma => 'SIGMA UPLA';
+
+  @override
+  String get connectivityIdiomas => 'Centro de Idiomas';
 
   @override
   String get connectivityBackupNote =>
@@ -1539,17 +1545,14 @@ class AppLocalizationsQu extends AppLocalizations {
 
   @override
   String get termsItemRightsBody =>
-      'Willasqaykikunata qawanki, allichanki utaq pichanki, hinaspa mayqin pachapipas Ajustespi permisoykita qichunki. Soporte sectionmanta qillqamuwayku.';
+      'Willasqaykikunaqa makinaykipim kachkan, chayraykum qam kamachinki: qawanki, UPLA sistemapi allichanki utaq lluqsispa pichanki. Soportemanta qillqamuwayku.';
 
   @override
   String get termsHeaderUpdatedPre => 'Cambiamos algo';
 
   @override
   String get termsUpdatedNotice =>
-      'Actualizamos nuestros documentos: ahora la app se conecta a la API de Nexo, que inicia sesión en la UPLA por ti sin guardar tu contraseña. Léelos antes de continuar.';
-
-  @override
-  String get termsChangesTitle => 'Qué cambió';
+      'Qillqakunata musuqyachirqayku: Nexoqa chiqallanmi makinaykimanta UPLA sistemakunaman tinkin, mana chawpi servidoryuq. Qallarinaykipaq ñawinchay.';
 
   @override
   String get termsItemDeviceTitle => 'Lo que queda en tu dispositivo';
@@ -1563,7 +1566,7 @@ class AppLocalizationsQu extends AppLocalizations {
 
   @override
   String get termsItemChangesBody =>
-      'Si cambia algo importante en cómo se tratan tus datos, publicaremos una nueva versión y la app te la mostrará con un resumen de los cambios antes de que sigas, sin necesidad de actualizarla. Puedes releerlos cuando quieras desde Perfil, en Términos y privacidad.';
+      'Imapas hatun kaq tikrakuptinqa musuq qillqata rikuchisqaykiku qallarinaykipaq. Mayqin pachapipas Perfilmanta kutispa ñawinchawaq.';
 
   @override
   String termsVersionLine(String version, String date) {
@@ -2451,441 +2454,4 @@ class AppLocalizationsQu extends AppLocalizations {
 
   @override
   String get gradesPromedioCiclo => 'Promedio del ciclo';
-
-  @override
-  String get tabDirectory => 'Estudiantes';
-
-  @override
-  String get directoryTitle => 'Estudiantes';
-
-  @override
-  String get directorySubtitle => 'Directorio institucional';
-
-  @override
-  String directoryCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count estudiantes',
-      one: '1 estudiante',
-      zero: 'Sin estudiantes',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get directorySearchHint => 'Buscar por nombre o código';
-
-  @override
-  String get directoryFilterSchool => 'Escuela';
-
-  @override
-  String get directoryAllSchools => 'Todas las escuelas';
-
-  @override
-  String directoryCycle(String n) {
-    return 'Ciclo $n';
-  }
-
-  @override
-  String get directoryNoResults => 'Sin resultados';
-
-  @override
-  String get directoryNoResultsHint =>
-      'Prueba con otro nombre, código o filtro.';
-
-  @override
-  String directoryEndOfList(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count estudiantes en total',
-      one: '1 estudiante en total',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get directoryManageAccess => 'Gestionar acceso';
-
-  @override
-  String get directoryDeniedTitle => 'Sin acceso al directorio';
-
-  @override
-  String get directoryDeniedHint =>
-      'Tu cuenta no está autorizada. Pídeselo a un administrador del sistema.';
-
-  @override
-  String get directoryUnavailableTitle => 'No se pudo conectar';
-
-  @override
-  String get directoryUnavailableHint =>
-      'Revisa tu conexión e inténtalo de nuevo.';
-
-  @override
-  String get directoryRecordTitle => 'Ficha del estudiante';
-
-  @override
-  String get directoryTabGrades => 'Notas';
-
-  @override
-  String get directoryTabSchedule => 'Horario';
-
-  @override
-  String get directoryTabPayments => 'Pagos';
-
-  @override
-  String get directoryEmptyModule => 'Sin datos que mostrar.';
-
-  @override
-  String get directoryRecordMissing => 'Ficha no encontrada';
-
-  @override
-  String get directoryRecordMissingHint =>
-      'Ese código ya no está en el directorio.';
-
-  @override
-  String get directoryStatAverage => 'Promedio';
-
-  @override
-  String get directoryStatCredits => 'Créditos aprobados';
-
-  @override
-  String get directoryPersonalData => 'Datos del estudiante';
-
-  @override
-  String get directoryFieldCode => 'Código';
-
-  @override
-  String get directoryFieldEmail => 'Correo';
-
-  @override
-  String get directoryFieldPhone => 'Teléfono';
-
-  @override
-  String get directoryFieldFaculty => 'Facultad';
-
-  @override
-  String get directoryFieldSchool => 'Escuela';
-
-  @override
-  String get directoryFieldPlan => 'Plan';
-
-  @override
-  String get directoryFieldEntry => 'Ingreso';
-
-  @override
-  String get directoryProgressByTerm => 'Promedio por ciclo';
-
-  @override
-  String directoryCourseCredits(String value) {
-    return '$value créditos';
-  }
-
-  @override
-  String directoryAttendance(String value) {
-    return 'Asistencia $value%';
-  }
-
-  @override
-  String get directoryAccessExplainer =>
-      'El acceso al directorio se concede por código. Los administradores del sistema se configuran en el servidor y no se pueden cambiar desde aquí.';
-
-  @override
-  String get directoryAdmins => 'Administradores del sistema';
-
-  @override
-  String get directoryAdminsHint =>
-      'Pueden entrar siempre y repartir el acceso.';
-
-  @override
-  String directoryGrantsActive(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Con acceso · $count',
-      one: 'Con acceso · 1',
-      zero: 'Con acceso',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get directoryGrantsRevoked => 'Acceso revocado';
-
-  @override
-  String get directoryNoGrants => 'Todavía no autorizaste a nadie.';
-
-  @override
-  String get directoryGrantAdd => 'Dar acceso';
-
-  @override
-  String get directoryGrantCodeLabel => 'Código o DNI';
-
-  @override
-  String get directoryGrantCodeHelp => 'Tal como aparece en la Intranet.';
-
-  @override
-  String get directoryGrantConfirm => 'Conceder';
-
-  @override
-  String get directoryGrantFailed => 'No se pudo cambiar el acceso.';
-
-  @override
-  String directoryGrantedBy(String code) {
-    return 'Concedido por $code';
-  }
-
-  @override
-  String get directoryGrant => 'Dar acceso';
-
-  @override
-  String get directoryRevoke => 'Revocar';
-
-  @override
-  String get directoryAdminOnlyTitle => 'Solo administradores';
-
-  @override
-  String get directoryAdminOnlyHint =>
-      'Repartir el acceso está reservado a los administradores del sistema.';
-
-  @override
-  String get termsItemDirectoryTitle => 'El apartado Estudiantes';
-
-  @override
-  String get termsItemDirectoryBody =>
-      'Es un directorio al que solo entran las cuentas autorizadas, y aparece en la app únicamente si la tuya lo está. Para comprobarlo, tu usuario y tu contraseña viajan una sola vez al servidor de Nexo, que los verifica contra SIGMA y no los guarda; a partir de ahí se usa una sesión temporal. Cada vez que abres la ficha de un estudiante queda registrado tu código, la fecha y a quién consultaste.';
-
-  @override
-  String get termsItemThirdPartyTitle => 'Datos de otras personas';
-
-  @override
-  String get termsItemThirdPartyBody =>
-      'Si tienes acceso al directorio estarás viendo información de terceros. Úsala solo para aquello que te fue autorizado: no la descargues, copies, compartas ni publiques. La Ley 29733 de Protección de Datos Personales también te alcanza a ti, y el acceso puede revocarse en cualquier momento.';
-
-  @override
-  String get termsItemDemoDataTitle => 'Datos de demostración';
-
-  @override
-  String get termsItemDemoDataBody =>
-      'Mientras no exista autorización institucional para consultar el directorio real, el apartado Estudiantes muestra datos generados para pruebas: personas que no existen. Cuando se sustituyan por datos reales actualizaremos estos términos y te pediremos aceptarlos otra vez.';
-
-  @override
-  String get directoryClearFilters => 'Limpiar filtros';
-
-  @override
-  String get directoryFieldCycle => 'Ciclo';
-
-  @override
-  String get directoryCumulativeAverage => 'Promedio acumulado';
-
-  @override
-  String get directoryApprovedCourses => 'Cursos aprobados';
-
-  @override
-  String directoryCoursesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cursos',
-      one: '1 curso',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String directoryOverdueCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count vencidas',
-      one: '1 vencida',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get guardianEntry => 'Soy padre, madre o apoderado';
-
-  @override
-  String get guardianTitle => 'Acceso de apoderado';
-
-  @override
-  String get guardianHeadline => 'Consulta la ficha de tu hijo';
-
-  @override
-  String get guardianIntro =>
-      'Ingresa con tu DNI y el PIN que te entregaron. No necesitas cuenta de la universidad.';
-
-  @override
-  String get guardianDniLabel => 'DNI';
-
-  @override
-  String get guardianDniInvalid => 'Ingresa los 8 dígitos de tu DNI';
-
-  @override
-  String get guardianPinLabel => 'PIN';
-
-  @override
-  String get guardianPinHelp => 'Los 6 dígitos que te dio la universidad';
-
-  @override
-  String get guardianPinInvalid => 'El PIN tiene 6 dígitos';
-
-  @override
-  String get guardianEnter => 'Entrar';
-
-  @override
-  String get guardianBadCredentials =>
-      'DNI o PIN incorrectos. Revísalos e inténtalo de nuevo.';
-
-  @override
-  String get guardianLocked =>
-      'Demasiados intentos fallidos. Espera unos minutos antes de volver a probar.';
-
-  @override
-  String get guardianUnavailable =>
-      'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.';
-
-  @override
-  String get guardianAuditNotice => 'Cada consulta queda registrada.';
-
-  @override
-  String get guardianPickTitle => '¿A quién quieres ver?';
-
-  @override
-  String get guardianNoStudents =>
-      'Todavía no hay ningún estudiante vinculado a tu DNI.';
-
-  @override
-  String get guardianSignOut => 'Salir';
-
-  @override
-  String get integTitle => 'Conexiones';
-
-  @override
-  String get integSubtitle =>
-      'Comparte tu horario con tu calendario o con otras apps. Tú decides y puedes quitarlo cuando quieras.';
-
-  @override
-  String get integShareTitle => 'Compartir mi horario';
-
-  @override
-  String get integShareBody =>
-      'Se comparte tu código, nombre, carrera, facultad y tu horario semanal. Nunca tus notas ni tus pagos.';
-
-  @override
-  String get integShareOn => 'Compartiendo tu horario';
-
-  @override
-  String get integShareOff => 'No estás compartiendo nada';
-
-  @override
-  String get integShareStart => 'Compartir';
-
-  @override
-  String get integShareSync => 'Actualizar horario';
-
-  @override
-  String get integShareStop => 'Dejar de compartir';
-
-  @override
-  String get integShareStopConfirm =>
-      'Se borrarán tus datos compartidos, el enlace del calendario y el acceso de todas las apps.';
-
-  @override
-  String get integCalendarTitle => 'Calendario';
-
-  @override
-  String get integCalendarBody =>
-      'Suscribe tu horario en Google Calendar, Outlook o el calendario de tu teléfono. Se actualiza solo.';
-
-  @override
-  String get integCalendarCreate => 'Crear enlace';
-
-  @override
-  String get integCalendarRotate => 'Generar nuevo enlace';
-
-  @override
-  String get integCalendarActive =>
-      'Enlace activo. Por seguridad solo se muestra al crearlo.';
-
-  @override
-  String get integCalendarGoogle => 'Añadir a Google Calendar';
-
-  @override
-  String get integCalendarOpen => 'Abrir en mi calendario';
-
-  @override
-  String get integCalendarCopy => 'Copiar enlace';
-
-  @override
-  String get integCalendarDisable => 'Desactivar';
-
-  @override
-  String get integCalendarNeedsShare => 'Primero comparte tu horario.';
-
-  @override
-  String get integAppsTitle => 'Apps conectadas';
-
-  @override
-  String get integAppsEmpty => 'Ninguna app tiene acceso.';
-
-  @override
-  String get integAppsConnect => 'Conectar una app';
-
-  @override
-  String get integAppsRevoke => 'Quitar acceso';
-
-  @override
-  String get integConnectHint => 'Escribe el código que te muestra la otra app';
-
-  @override
-  String get integConnectCode => 'Código';
-
-  @override
-  String get integConnectContinue => 'Continuar';
-
-  @override
-  String integConnectAsks(String app) {
-    return '$app quiere ver:';
-  }
-
-  @override
-  String get integScopeProfile =>
-      'Tu perfil: código, nombre, carrera y facultad';
-
-  @override
-  String get integScopeSchedule => 'Tu horario semanal';
-
-  @override
-  String get integConnectNever =>
-      'No podrá ver tus notas, pagos ni tu contraseña.';
-
-  @override
-  String get integConnectApprove => 'Permitir';
-
-  @override
-  String get integConnectDeny => 'No permitir';
-
-  @override
-  String get integConnectNotFound => 'El código no existe o ya venció.';
-
-  @override
-  String get integError => 'No se pudo completar. Intenta de nuevo.';
-
-  @override
-  String get settingsPushGrades => 'Nota willakuykuna';
-
-  @override
-  String get settingsPushGradesSubtitle =>
-      'Te avisamos al instante cuando un docente registra una nota.';
-
-  @override
-  String get settingsPushGradesError =>
-      'No se pudo cambiar. Revisa tu conexión e inténtalo de nuevo.';
-
-  @override
-  String get settingsPushGradesLoadError =>
-      'No se pudo consultar. Toca para reintentar.';
 }

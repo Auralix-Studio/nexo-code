@@ -46,14 +46,12 @@ class NotificationService extends ChangeNotifier {
   static const _idClassBase = 10000;
   static const _idPaymentBase = 20000;
   static const _idGradeBase = 30000;
-  static const _idPushBase = 31000;
   static const _idUpdate = 40001;
   static const _payloadUpdateInstall = 'nexo:update:install';
 
   /// Notificación que abre la pantalla de notas al tocarla.
   static const payloadOpenGrades = 'nexo:open:grades';
 
-  /// Canal de las notas: el mismo que pide el backend (`channel_id`).
   static const gradesChannelId = 'grades';
   Future<void> Function()? onInstallUpdateTap;
   void Function()? onOpenGradesTap;
@@ -471,45 +469,11 @@ class NotificationService extends ChangeNotifier {
       return;
     }
     await _plugin.show(
-      id: _idGradeBase + (course.hashCode % 1000),
+      id: _idGradeBase + (course.hashCode.abs() % 1000),
       title: 'Nueva nota publicada',
       body: '$course: $grade',
-      notificationDetails: _details('grades', 'Notas'),
-    );
-  }
-
-  /// Crea el canal de notas en Android con importancia alta, para que el
-  /// push que llega con la app cerrada use este canal y no el genérico.
-  Future<void> createGradesChannel() async {
-    if (!_ready || defaultTargetPlatform != TargetPlatform.android) return;
-    final android = _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
-    await android?.createNotificationChannel(
-      const AndroidNotificationChannel(
-        gradesChannelId,
-        'Notas',
-        importance: Importance.high,
-      ),
-    );
-  }
-
-  /// Muestra un push recibido con la app en primer plano (Android no lo
-  /// muestra solo en ese caso).
-  Future<void> showPush({
-    required String title,
-    required String body,
-    String? tag,
-    String? payload,
-  }) async {
-    if (!_supported || !_ready) return;
-    await _plugin.show(
-      id: _idPushBase + ((tag ?? title).hashCode.abs() % 1000),
-      title: title,
-      body: body,
       notificationDetails: _details(gradesChannelId, 'Notas'),
-      payload: payload,
+      payload: payloadOpenGrades,
     );
   }
 

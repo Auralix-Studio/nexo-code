@@ -3,8 +3,8 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:nexo/core/storage.dart';
-import 'package:nexo/core/windows_process.dart';
-import 'package:nexo/core/install_transaction.dart';
+import 'package:nexo/platform/windows/windows_process.dart';
+import 'package:nexo/platform/windows/install_transaction.dart';
 
 class WinSetupService {
   static String get localAppData {
