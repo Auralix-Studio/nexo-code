@@ -273,6 +273,8 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           R2_ENDPOINT: https://e607800cfece0c2b43e67f528937ff7d.r2.cloudflarestorage.com
           R2_BUCKET: aurx-dl
         run: |
@@ -377,3 +379,48 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "chore: actualizar sitio para ${TAG}"
           git push
+
+      # El bucket R2 solo conserva la versión reciente (para la web y el actualizador
+      # de la app); el historial completo queda en GitHub Releases. Se limpia recién
+      # después de publicar version.json y solo si ${TAG} existe realmente en R2.
+      - name: Limpiar versiones anteriores en Cloudflare R2 (aurx-dl)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ENDPOINT: https://e607800cfece0c2b43e67f528937ff7d.r2.cloudflarestorage.com
+          R2_BUCKET: aurx-dl
+        run: |
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            exit 0
+          fi
+          if ! aws s3api head-object \
+            --bucket "$R2_BUCKET" \
+            --key "nexo/releases/${TAG}/apk/nexo-${TAG}-universal.apk" \
+            --endpoint-url "$R2_ENDPOINT" >/dev/null 2>&1; then
+            echo "::warning::${TAG} no está presente en R2; se omite la limpieza de versiones anteriores."
+            exit 0
+          fi
+          keep="nexo/releases/${TAG}/"
+          prefixes=$(aws s3api list-objects-v2 \
+            --bucket "$R2_BUCKET" \
+            --prefix "nexo/releases/" \
+            --delimiter "/" \
+            --endpoint-url "$R2_ENDPOINT" \
+            --query 'CommonPrefixes[].Prefix' \
+            --output text)
+          for p in $prefixes; do
+            [ -z "$p" ] || [ "$p" = "None" ] && continue
+            if [ "$p" = "$keep" ]; then
+              echo "Conservando versión actual en R2: $p"
+              continue
+            fi
+            case "$p" in
+              nexo/releases/v*)
+                echo "Eliminando versión anterior de R2: $p"
+                aws s3 rm "s3://${R2_BUCKET}/${p}" --recursive --endpoint-url "$R2_ENDPOINT"
+                ;;
+            esac
+          done

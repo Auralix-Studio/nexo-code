@@ -80,11 +80,11 @@ admin lo apruebe en Auralix-Studio → Settings → Personal access tokens.
 
 ### Cloudflare R2 (`dl.aurx.pro`, recomendado)
 
-Permite subir los binarios al bucket global `aurx-dl` (servido en `https://dl.aurx.pro/nexo/...`) con HTTP 200 directo y sin redirecciones de GitHub.
+Permite subir los binarios al bucket global `aurx-dl` (servido en `https://dl.aurx.pro/nexo/...`) con HTTP 200 directo y sin redirecciones de GitHub. Al terminar cada publicación, el workflow elimina automáticamente las versiones anteriores en `aurx-dl/nexo/releases/` para conservar solo la reciente (para la web y el actualizador de la app); el historial completo queda en GitHub Releases.
 
 | Secreto | Valor |
 |---|---|
-| `R2_ACCESS_KEY_ID` | Access Key ID del token de R2 (permiso *Object Read & Write* sobre `aurx-dl`) |
+| `R2_ACCESS_KEY_ID` | Access Key ID del token de R2 (permiso *Object Read & Write* solo sobre `aurx-dl`) |
 | `R2_SECRET_ACCESS_KEY` | Secret Access Key del mismo token |
 
 Si faltan, el workflow continúa publicando el release en GitHub con una advertencia.

@@ -166,7 +166,7 @@ def cmd_notes(dist: pathlib.Path, version: str, repo: str) -> None:
         sha = sums.get(p.name)
         label = describe(p.name)
         rows.append(
-            f"| [{p.name}]({direct_url or url}) | {label} | {size / 1048576:.0f} MB | "
+            f"| [{p.name}]({url}) | {label} | {size / 1048576:.0f} MB | "
             + (f"`{sha[:16]}…`" if sha else "—")
             + " |"
         )
