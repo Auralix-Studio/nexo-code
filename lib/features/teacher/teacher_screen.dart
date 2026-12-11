@@ -52,10 +52,10 @@ class _TeacherScreenState extends State<TeacherScreen> {
         return RefreshIndicator(
           onRefresh: () async {
             await Future.wait([
-              widget.store.loadTeacherInfo(),
-              widget.store.loadTeacherSubjects(),
-              widget.store.loadTeacherMarcacion(),
-              widget.store.loadDocenteHorario(),
+              widget.store.loadTeacherInfo(force: true),
+              widget.store.loadTeacherSubjects(force: true),
+              widget.store.loadTeacherMarcacion(force: true),
+              widget.store.loadDocenteHorario(force: true),
             ]);
             await widget.store.loadDocenteResumen(force: true);
           },

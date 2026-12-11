@@ -196,20 +196,13 @@ class AppStorage {
     required String token,
     required String account,
     required String password,
-    String? refreshToken,
     String? userJson,
   }) => _updateAuth({
     _kToken: token,
-    _kRefresh: refreshToken,
     _kCredUser: account,
     _kCredPass: password,
     _kUser: userJson,
   });
-
-  /// Guarda los tokens que entregó `POST /auth/refresh`. Un [refresh] nulo
-  /// lo borra (el servidor lo rechazó); un [access] nulo deja el anterior.
-  Future<void> setSessionTokens({String? access, String? refresh}) =>
-      _updateAuth({_kToken: ?access, _kRefresh: refresh});
 
   static AppStorage get instance {
     final i = _instance;
@@ -220,10 +213,8 @@ class AppStorage {
   }
 
   static const _kToken = 'nexo.token';
-
-  /// Refresh token del backend (de un solo uso, rota en cada renovación):
-  /// permite volver a entrar con `POST /auth/refresh` sin un login completo.
-  static const _kRefresh = 'nexo.refresh';
+  // Clave heredada de la etapa v2 con backend; solo se limpia en clear().
+  static const _kLegacyRefresh = 'nexo.refresh';
   static const _kUser = 'nexo.user';
   static const _kTheme = 'nexo.themeMode';
   static const _kFont = 'nexo.font';
@@ -245,8 +236,6 @@ class AppStorage {
   static const _kRunPortable = 'nexo.runPortable';
   static const _kWhatsappInvite = 'nexo.seenWhatsappInvite';
   static const _kFestivityDecor = 'nexo.festivityDecor';
-  // Versiones anteriores guardaban aquí la sesión de la Intranet. Ya no se
-  // usa; las claves quedan solo para borrarla al cerrar sesión.
   static const _kIntranetCookies = 'nexo.intranet.cookies';
   static const _kIntranetUser = 'nexo.intranet.user';
   static const _kUpdLastCheckMs = 'nexo.upd.lastCheckMs';
@@ -269,45 +258,9 @@ class AppStorage {
       _prefs.setString(_kDashboardConfig, value);
 
   /// Aceptados **estos** términos, no unos cualesquiera: si sube la versión
-  /// vigente ([requiredTermsVersion]) la aceptación anterior deja de valer y
-  /// se vuelven a mostrar.
-  bool get acceptedTerms => acceptedTermsVersion >= requiredTermsVersion;
-
-  static const _kLegalServerVersion = 'nexo.legal.serverVersion';
-  static const _kLegalSummary = 'nexo.legal.summary';
-  static const _kLegalCheckedMs = 'nexo.legal.checkedMs';
-  static const _kLegalSyncedVersion = 'nexo.legal.syncedVersion';
-  static const _kLegalDocuments = 'nexo.legal.documents';
-
-  /// Versión vigente: la que trae la app o, si es mayor, la última que
-  /// publicó el backend (`GET /legal`). Sin red vale la que trae la app.
-  int get requiredTermsVersion {
-    final server = _prefs.getInt(_kLegalServerVersion) ?? 0;
-    return server > LegalTerms.version ? server : LegalTerms.version;
-  }
-
-  /// Resumen de cambios de la versión que publicó el backend.
-  List<String> get legalSummary =>
-      _prefs.getStringList(_kLegalSummary) ?? const [];
-
-  Future<void> setLegalServerInfo(int version, List<String> summary) async {
-    await _prefs.setInt(_kLegalServerVersion, version);
-    await _prefs.setStringList(_kLegalSummary, summary);
-  }
-
-  int get legalCheckedAtMs => _prefs.getInt(_kLegalCheckedMs) ?? 0;
-  Future<void> setLegalCheckedAtMs(int ms) =>
-      _prefs.setInt(_kLegalCheckedMs, ms);
-
-  /// `documents` de `GET /legal` (título y URL de cada documento), en JSON.
-  String? get legalDocumentsJson => _prefs.getString(_kLegalDocuments);
-  Future<void> setLegalDocumentsJson(String json) =>
-      _prefs.setString(_kLegalDocuments, json);
-
-  /// Última versión cuya aceptación ya quedó registrada en el servidor.
-  int get legalSyncedVersion => _prefs.getInt(_kLegalSyncedVersion) ?? 0;
-  Future<void> setLegalSyncedVersion(int v) =>
-      _prefs.setInt(_kLegalSyncedVersion, v);
+  /// vigente ([LegalTerms.version]) la aceptación anterior deja de valer y se
+  /// vuelven a mostrar.
+  bool get acceptedTerms => acceptedTermsVersion >= LegalTerms.version;
 
   int get acceptedTermsVersion {
     final stored = _prefs.getInt(_kTermsVersion);
@@ -319,7 +272,7 @@ class AppStorage {
 
   Future<void> setAcceptedTerms(bool v) async {
     await _prefs.setBool(_kTerms, v);
-    await _prefs.setInt(_kTermsVersion, v ? requiredTermsVersion : 0);
+    await _prefs.setInt(_kTermsVersion, v ? LegalTerms.version : 0);
   }
 
   bool get seenOnboarding => _prefs.getBool(_kOnboard) ?? false;
@@ -355,9 +308,12 @@ class AppStorage {
   Future<void> setUse24h(bool value) => _prefs.setBool(_kUse24h, value);
   String? get token => _auth[_kToken];
   Future<void> setToken(String? value) => _updateAuth({_kToken: value});
-  String? get refreshToken => _auth[_kRefresh];
   String? get userJson => _auth[_kUser];
   Future<void> setUserJson(String? value) => _updateAuth({_kUser: value});
+  String? get intranetCookies => _auth[_kIntranetCookies];
+  String? get intranetUser => _auth[_kIntranetUser];
+  Future<void> setIntranetSession(String? cookies, String? user) =>
+      _updateAuth({_kIntranetCookies: cookies, _kIntranetUser: user});
   String? get credUser => _auth[_kCredUser];
   String? get credPass => _auth[_kCredPass];
   bool get hasCredentials =>
@@ -458,7 +414,7 @@ class AppStorage {
   Future<void> clear({bool keepCredentials = true}) async {
     final cleared = _updateAuth({
       _kToken: null,
-      _kRefresh: null,
+      _kLegacyRefresh: null,
       _kUser: null,
       _kIntranetCookies: null,
       _kIntranetUser: null,

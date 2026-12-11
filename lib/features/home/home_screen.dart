@@ -258,7 +258,9 @@ class _Header extends StatelessWidget {
               listenable: connectivity,
               builder: (context, _) {
                 final isOnline = connectivity.hasInternet;
-                final api = connectivity.apiStatus;
+                final intranet = connectivity.intranetStatus;
+                final sigma = connectivity.sigmaStatus;
+                final idiomas = connectivity.idiomasStatus;
                 Widget buildStatusTile(
                   String title,
                   bool active,
@@ -420,7 +422,13 @@ class _Header extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       buildStatusTile(l.connectivityInternet, isOnline, null),
-                      buildStatusTile(l.connectivityNexo, isOnline, api),
+                      buildStatusTile(
+                        l.connectivityIntranet,
+                        isOnline,
+                        intranet,
+                      ),
+                      buildStatusTile(l.connectivitySigma, isOnline, sigma),
+                      buildStatusTile(l.connectivityIdiomas, isOnline, idiomas),
                       const SizedBox(height: AppSpacing.lg),
                       Text(
                         l.connectivityBackupNote,

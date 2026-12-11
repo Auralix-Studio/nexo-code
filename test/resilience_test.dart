@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexo/core/error_handler.dart';
 import 'package:nexo/core/errors.dart';
-import 'package:nexo/data/remote/backend_client.dart';
+import 'package:nexo/data/remote/sigma_client.dart';
 import 'package:nexo/data/local/cache_manager.dart';
 import 'package:nexo/data/services/connectivity_service.dart';
+import 'package:nexo/domain/unified_models.dart';
 import 'package:nexo/data/services/session.dart';
+import 'package:nexo/data/repositories/sigma_repository.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:http/http.dart' as http;
-
-import 'support/fake_nexo_api.dart';
 
 // Simple Mocks for test isolation
 
@@ -50,6 +50,46 @@ class MockSessionService extends Fake implements SessionService {
 }
 
 void main() {
+  group('Unified Models Tests', () {
+    test('Student merges correctly, prioritizing primary fields', () {
+      const student1 = Student(
+        id: '123',
+        fullName: 'John Doe',
+        career: 'Systems Engineering',
+        faculty: 'Engineering',
+        campus: 'Huancayo',
+        level: 'VI',
+        studyPlan: '2020',
+        modality: 'Presencial',
+        isEnrolled: true,
+        creditsApproved: 100,
+      );
+
+      const student2 = Student(
+        id: '',
+        fullName: 'John D.',
+        career: '',
+        faculty: '',
+        campus: '',
+        level: '',
+        studyPlan: '',
+        modality: '',
+        isEnrolled: false,
+        lastEnrollment: '2026-1',
+        creditsApproved: null,
+        creditsTotal: 200,
+      );
+
+      final merged = student1.mergeWith(student2);
+
+      expect(merged.id, '123');
+      expect(merged.fullName, 'John Doe');
+      expect(merged.lastEnrollment, '2026-1');
+      expect(merged.creditsApproved, 100);
+      expect(merged.creditsTotal, 200);
+    });
+  });
+
   group('ErrorHandler Tests', () {
     test('withFallback executes remote action if online', () async {
       final conn = ConnectivityService(
@@ -116,7 +156,7 @@ void main() {
     });
 
     test(
-      'session expired serves cache and does NOT log out (logout is ApiClient\'s job)',
+      'session expired serves cache and does NOT log out (logout is SigmaClient\'s job)',
       () async {
         final conn = ConnectivityService(
           connectivity: MockConnectivity(result: [ConnectivityResult.wifi]),
@@ -135,7 +175,7 @@ void main() {
         );
 
         expect(res, 'cached');
-        // El logout lo dispara BackendClient.onSessionInvalid (fuente única). El
+        // El logout lo dispara SigmaClient.onUnauthorized (fuente única). El
         // ErrorHandler NUNCA debe cerrar sesión: eso causaba el doble-logout.
         expect(session.loggedOut, false);
       },
@@ -212,29 +252,24 @@ void main() {
     });
   });
 
-  group('BackendClient auth challenge (regresión rebote-al-login)', () {
-    test('401 persistente tras renovar la sesión NO cierra sesión', () async {
-      // El token vencido se renueva bien, pero la ruta sigue respondiendo
-      // 401. Antes esto hacía logout y rebotaba al usuario al login.
-      final api = BackendClient(
+  group('SigmaClient auth challenge (regresión rebote-al-login)', () {
+    test('401 persistente tras un refresh exitoso NO cierra sesión', () async {
+      // Simula el caso real: el token vencido se refresca bien, pero el
+      // endpoint sigue respondiendo 401/HTML. Antes esto hacía logout y
+      // rebotaba al usuario al login justo tras entrar.
+      final api = SigmaClient(
         transport: MockHttpClient(
-          (req) async => nexoError('unauthorized', 401),
+          (req) async => http.Response('{"mensaje":"no"}', 401),
         ),
       );
       var loggedOut = false;
-      api.onSessionInvalid = () => loggedOut = true;
+      api.onUnauthorized = () => loggedOut = true;
       api.reauthenticate = () async => ReauthOutcome.refreshed; // creds válidas
       api.setToken('tok');
 
       await expectLater(
-        api.profile(),
-        throwsA(
-          isA<BackendException>().having(
-            apiErrorOf,
-            'como error de la app',
-            isA<AuthUnavailableException>(),
-          ),
-        ),
+        api.get<String>('X', decode: (_) => 'x'),
+        throwsA(isA<AuthUnavailableException>()),
       );
       expect(
         loggedOut,
@@ -245,54 +280,30 @@ void main() {
     });
 
     test('credenciales rechazadas al reautenticar SÍ cierra sesión', () async {
-      final api = BackendClient(
+      final api = SigmaClient(
         transport: MockHttpClient(
-          (req) async => nexoError('unauthorized', 401),
+          (req) async => http.Response('{"mensaje":"no"}', 401),
         ),
       );
       var loggedOut = false;
-      api.onSessionInvalid = () => loggedOut = true;
+      api.onUnauthorized = () => loggedOut = true;
       api.reauthenticate = () async => ReauthOutcome.invalidCredentials;
       api.setToken('tok');
 
       await expectLater(
-        api.profile(),
-        throwsA(
-          isA<BackendException>().having(
-            apiErrorOf,
-            'como error de la app',
-            isA<SessionExpiredException>(),
-          ),
-        ),
+        api.get<String>('X', decode: (_) => 'x'),
+        throwsA(isA<SessionExpiredException>()),
       );
       expect(loggedOut, true);
-    });
-
-    test('sin red es un error de red (va al caché, no al login)', () async {
-      final api = BackendClient(
-        transport: MockHttpClient(
-          (req) async => throw http.ClientException('sin red'),
-        ),
-      );
-      await expectLater(
-        api.profile(),
-        throwsA(
-          isA<BackendException>().having(
-            apiErrorOf,
-            'como error de la app',
-            isA<NetworkException>(),
-          ),
-        ),
-      );
     });
   });
 
   group('Arranque (regresión ventana en blanco de la Store)', () {
     SessionService build() {
-      final api = BackendClient(
-        transport: MockHttpClient((_) async => nexoOk({})),
+      final api = SigmaClient(
+        transport: MockHttpClient((_) async => http.Response('{}', 200)),
       );
-      return SessionService(client: api);
+      return SessionService(apiClient: api, repo: SigmaRepository(api));
     }
 
     test('un arranque que no decide acaba en login, no en el splash', () {

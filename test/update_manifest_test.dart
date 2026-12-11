@@ -1,15 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nexo/data/services/update_manifest.dart';
+import 'package:nexo/platform/updates/update_manifest.dart';
 
 const _sha = 'a3f1c2d4e5b6978877665544332211009988776655443322110099887766554a';
 
-Map<String, Object> _asset(String suffix, {String? url, String? name}) {
+Map<String, Object> _asset(
+  String suffix, {
+  String? url,
+  String? cdnUrl,
+  String? name,
+}) {
   final file = name ?? 'nexo-v1.9.1-$suffix';
   return {
     'name': file,
     'url':
         url ??
         'https://github.com/Auralix-Studio/nexo/releases/download/v1.9.1/$file',
+    'cdn_url': ?cdnUrl,
     'size': 12000000,
     'sha256': _sha,
   };
@@ -85,5 +91,33 @@ void main() {
     expect(m.assetFor('android-x86_64')!.name, 'nexo-v1.9.1-universal.apk');
     expect(m.assetFor('windows-x64')!.name, 'nexo-v1.9.1-setup-x64.exe');
     expect(m.assetFor(null), isNull);
+  });
+
+  test('prefiere cdn_url de dl.aurx.pro cuando es válida y la ignora si no', () {
+    const validApkCdn =
+        'https://dl.aurx.pro/nexo/releases/v1.9.1/apk/nexo-v1.9.1-arm64.apk';
+    const validWinCdn =
+        'https://dl.aurx.pro/nexo/releases/v1.9.1/windows/nexo-v1.9.1-setup-x64.exe';
+    final m = UpdateManifest.parse(
+      _manifest(
+        assets: {
+          'android-arm64': _asset('arm64.apk', cdnUrl: validApkCdn),
+          'windows-x64': _asset('setup-x64.exe', cdnUrl: validWinCdn),
+          // Carpeta incorrecta (apk en vez de windows) o host externo se ignora
+          // pero el asset sigue funcionando por GitHub.
+          'android-universal': _asset(
+            'universal.apk',
+            cdnUrl: 'https://evil.test/nexo/releases/v1.9.1/apk/nexo-v1.9.1-universal.apk',
+          ),
+        },
+      ),
+    )!;
+    expect(m.assetFor('android-arm64')!.preferredUrl, validApkCdn);
+    expect(m.assetFor('windows-x64')!.preferredUrl, validWinCdn);
+    expect(m.assetFor('android-universal')!.cdnUrl, isNull);
+    expect(
+      m.assetFor('android-universal')!.preferredUrl,
+      'https://github.com/Auralix-Studio/nexo/releases/download/v1.9.1/nexo-v1.9.1-universal.apk',
+    );
   });
 }

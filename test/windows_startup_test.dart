@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nexo/core/windows_startup.dart';
+import 'package:nexo/platform/windows/windows_startup.dart';
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
