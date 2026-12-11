@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:nexo/core/design/theme.dart';
 import 'package:nexo/core/design/tokens.dart';
+import 'package:nexo/core/errors.dart';
 import 'package:nexo/data/app_store.dart';
 import 'package:nexo/domain/models.dart';
 import 'package:nexo/features/teacher/widgets/teacher_ui.dart';
@@ -156,7 +157,7 @@ class _TeacherTakeAttendanceScreenState
       if (!mounted) return;
       setState(() {
         _loadingUnits = false;
-        _unitsError = e.toString();
+        _unitsError = humanizeError(e);
       });
     }
   }

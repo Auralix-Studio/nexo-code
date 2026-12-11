@@ -1,5 +1,6 @@
 import 'dart:async' as dart_async;
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
 import 'package:nexo/core/config.dart';
 import 'package:nexo/core/errors.dart';
@@ -101,7 +102,8 @@ class IntranetClient {
     } on TimeoutException {
       rethrow;
     } catch (e) {
-      throw NetworkException('Error de red (Intranet): $e');
+      debugPrint('Intranet: error de red: $e');
+      throw NetworkException(networkErrorMessage(e, 'la Intranet'));
     }
   });
 

@@ -51,7 +51,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     } on NetworkException catch (e) {
       _error = e.message;
     } catch (e) {
-      _error = e.toString();
+      _error = humanizeError(e);
     } finally {
       if (mounted) setState(() => _loading = false);
     }

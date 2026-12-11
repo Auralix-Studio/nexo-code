@@ -1,6 +1,7 @@
 import 'dart:async' as dart_async;
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
 import 'package:nexo/core/config.dart';
 import 'package:nexo/core/errors.dart';
@@ -113,7 +114,8 @@ class SigmaClient {
     } on TimeoutException {
       rethrow;
     } catch (e) {
-      throw NetworkException('Error de red: $e');
+      debugPrint('SIGMA: error de red: $e');
+      throw NetworkException(networkErrorMessage(e, 'SIGMA'));
     }
     final type = res.headers['content-type'];
     final looksHtml = (type ?? '').contains('text/html');
@@ -219,7 +221,8 @@ class SigmaClient {
     } on TimeoutException {
       rethrow;
     } catch (e) {
-      throw NetworkException('Error de red: $e');
+      debugPrint('SIGMA: error de red: $e');
+      throw NetworkException(networkErrorMessage(e, 'SIGMA'));
     }
 
     Map<String, dynamic>? payload;

@@ -1,5 +1,6 @@
 import 'dart:async' as dart_async;
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
 import 'package:nexo/core/config.dart';
 import 'package:nexo/core/errors.dart';
@@ -149,7 +150,10 @@ class IdiomasClient {
         } on StaleSessionException {
           rethrow;
         } catch (e) {
-          throw NetworkException('Error de red en Centro de Idiomas: $e');
+          debugPrint('Centro de Idiomas: error de red: $e');
+          throw NetworkException(
+            networkErrorMessage(e, 'el Centro de Idiomas'),
+          );
         }
       });
 }
