@@ -22,8 +22,13 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Versión fija: un stable nuevo no debe cambiar el build sin aviso.
+          flutter-version: 3.50.3
           cache: true
       - run: flutter pub get
+      # Solo los errores rompen la CI; avisos e infos quedan en el log.
+      - name: flutter analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: flutter test
         run: |
           set +e

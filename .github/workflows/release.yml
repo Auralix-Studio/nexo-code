@@ -55,6 +55,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+          # Versión fija: un stable nuevo no debe cambiar el build sin aviso.
+          flutter-version: 3.50.3
           cache: true
 
       - name: Install Linux Dependencies
@@ -66,8 +68,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # Firma de release: sin estos secretos el APK sale firmado con la clave
-      # de depuración y NO se puede instalar encima de una versión firmada.
+      # Firma de release: sin estos secretos el build se detiene. Un APK firmado
+      # con la clave de depuración no se instala encima de una versión firmada
+      # y el actualizador de la app lo rechaza.
       # Secretos: ANDROID_KEYSTORE_BASE64 (base64 del .jks), ANDROID_KEYSTORE_PASSWORD,
       # ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
       - name: Configurar firma Android
@@ -81,8 +84,8 @@ jobs:
         run: |
           if [ -z "$KEYSTORE_B64" ]; then
             echo "has_keystore=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Sin ANDROID_KEYSTORE_BASE64: el APK se firmará con la clave de depuración."
-            exit 0
+            echo "::error::Falta ANDROID_KEYSTORE_BASE64: no se publica un APK firmado con la clave de depuración."
+            exit 1
           fi
           echo "$KEYSTORE_B64" | base64 --decode > android/nexo-release.jks
           {
