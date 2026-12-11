@@ -33,11 +33,10 @@ class CacheManager {
     final path = join(await getDatabasesPath(), 'nexo_cache.db');
     _db = await openDatabase(
       path,
-      // 4: los datos ya vienen de la API de Nexo (ids y formatos nuevos); lo
-      // guardado con el formato de SIGMA/Intranet se descarta al actualizar.
-      // 5: el periodo activo y el ciclo se corrigieron en el servidor; se
-      // descarta lo guardado para no mostrar el periodo anterior.
-      version: 5,
+      // 6: retorno a conexión directa con Intranet, SIGMA e Idiomas (sin
+      // backend intermedio); se descarta lo guardado con el formato v2 para no
+      // mezclar identificadores ni periodos heredados.
+      version: 6,
       onCreate: _createTables,
       onUpgrade: (db, oldVersion, newVersion) async {
         for (final t in _tables) {

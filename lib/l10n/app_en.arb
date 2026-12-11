@@ -232,9 +232,9 @@
   "termsItemWhatTitle": "What is Nexo",
   "termsItemWhatBody": "An independent, unofficial app created by and for students that reorganizes your UPLA academic information more clearly. It is not affiliated with or endorsed by UPLA.",
   "termsItemPrivacyTitle": "Your data and privacy",
-  "termsItemPrivacyBody": "The app only talks to the Nexo API (api.nexo.aurx.pro), hosted on Microsoft Azure with MongoDB Atlas as its database. The API signs in to SIGMA, the Intranet and the Language Center on your behalf: your password is used once and never stored on the server. University sessions are stored encrypted and deleted when you sign out. There is no advertising or analytics.",
+  "termsItemPrivacyBody": "Your credentials and academic data stay on your device. Nexo does not use intermediary servers: requests go directly to UPLA services (Intranet, SIGMA, and Language Center), just like the official portal. Only GitHub and the updates CDN are checked for new versions, without sending any academic data. There is no advertising or analytics.",
   "termsItemSecurityTitle": "Security",
-  "termsItemSecurityBody": "Everything travels encrypted (TLS). On the server, university sessions are encrypted with AES-256-GCM, requests are rate limited and sensitive actions are kept in an audit log. On the device, credentials are kept in the system's secure storage (in the browser, only in memory). Signing out deletes the server sessions, the credentials and the cache.",
+  "termsItemSecurityBody": "Everything travels encrypted (TLS). On mobile and desktop, credentials are protected by the system secure storage. In the browser, the session stays only in memory and you must sign in again on reload. Academic data is stored locally for offline use. Signing out deletes credentials and cache.",
   "termsItemResponsibleTitle": "Responsible use",
   "termsItemResponsibleBody": "Access only your own information, with your own credentials. Using someone else's credentials may be a crime (Law No. 30096). If you are a teacher, your students' data is confidential and may only be used for academic purposes (Law No. 29733).",
   "termsItemDisclaimerTitle": "No guarantees",
@@ -263,6 +263,8 @@
   "aboutDetailsPlatformsValue": "Android · iOS · Web · Desktop",
   "aboutDetailsTechLabel": "Technology",
   "aboutDetailsTechValue": "Flutter",
+  "aboutLicensesTitle": "Open source licenses",
+  "aboutLicensesSubtitle": "Notices for the libraries used by Nexo",
   "developerGithubCopied": "GitHub link copied",
   "developerSubtitle": "Who created Nexo",
   "developerRole": "Independent developer · UPLA student",
@@ -336,7 +338,9 @@
   "connectivityStatusTitle": "Connection Status",
   "connectivityDiagnosticsSubtitle": "Real-time diagnostics",
   "connectivityInternet": "Internet Connection",
-  "connectivityNexo": "Nexo server",
+  "connectivityIntranet": "UPLA Intranet",
+  "connectivitySigma": "UPLA SIGMA",
+  "connectivityIdiomas": "Language Center",
   "connectivityBackupNote": "Local backup data will be used automatically when there is no connection to the servers.",
   "connectivityOnline": "Online",
   "connectivityOffline": "Offline",
@@ -685,14 +689,13 @@
     }
   },
   "termsItemRightsTitle": "Your rights",
-  "termsItemRightsBody": "You can review your data in the app, update it in UPLA's systems, delete your sessions and cache by signing out, and turn off each optional feature. To exercise your rights of access, rectification, cancellation and objection, or to ask us to delete what the server keeps about you, write to us from Support; you can also go to the National Authority for Personal Data Protection.",
+  "termsItemRightsBody": "Your data lives on your device, so you control it: you can review it, update it in UPLA systems, or delete it by signing out. To exercise your rights of access, rectification, cancellation, and objection, write to us from Support; you can also contact the National Authority for Personal Data Protection.",
   "termsHeaderUpdatedPre": "Something changed",
-  "termsUpdatedNotice": "We updated our documents: the app now connects to the Nexo API, which signs in to UPLA for you without storing your password. Please read them before continuing.",
-  "termsChangesTitle": "What changed",
+  "termsUpdatedNotice": "We updated our documents: Nexo connects directly from your device to UPLA services with no intermediary server. Please read them before continuing.",
   "termsItemDeviceTitle": "What stays on your device",
   "termsItemDeviceBody": "Nexo keeps a local copy of your schedule, grades and payments so it works offline, and schedules notifications and widgets on the device itself. All of it is wiped when you sign out.",
   "termsItemChangesTitle": "Changes to these terms",
-  "termsItemChangesBody": "If something important changes in how your data is handled, we will publish a new version and the app will show it to you with a summary of the changes before you continue, without needing an update. You can reread them any time from Profile, under Terms and privacy.",
+  "termsItemChangesBody": "If something important changes in how your data is handled, we will update these terms and ask you to accept them again before continuing. You can reread them anytime from Profile, under Terms and privacy.",
   "termsVersionLine": "Version {version} · Updated on {date}",
   "@termsVersionLine": {
     "placeholders": {
@@ -1180,195 +1183,5 @@
   "uninstallSuccessTitle": "Uninstalled successfully!",
   "uninstallSuccessBody": "Nexo UPLA has been removed. Cleaning up folders...",
   "uninstallErrorTitle": "Uninstall failed",
-  "gradesPromedioCiclo": "Term average",
-  "tabDirectory": "Students",
-  "directoryTitle": "Students",
-  "directorySubtitle": "Institutional directory",
-  "directoryCount": "{count, plural, =0{No students} =1{1 student} other{{count} students}}",
-  "@directoryCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "directorySearchHint": "Search by name or code",
-  "directoryFilterSchool": "Program",
-  "directoryAllSchools": "All programs",
-  "directoryCycle": "Term {n}",
-  "@directoryCycle": {
-    "placeholders": {
-      "n": {
-        "type": "String"
-      }
-    }
-  },
-  "directoryNoResults": "No results",
-  "directoryNoResultsHint": "Try another name, code or filter.",
-  "directoryEndOfList": "{count, plural, =1{1 student in total} other{{count} students in total}}",
-  "@directoryEndOfList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "directoryManageAccess": "Manage access",
-  "directoryDeniedTitle": "No directory access",
-  "directoryDeniedHint": "Your account is not authorized. Ask a system administrator.",
-  "directoryUnavailableTitle": "Could not connect",
-  "directoryUnavailableHint": "Check your connection and try again.",
-  "directoryRecordTitle": "Student record",
-  "directoryTabGrades": "Grades",
-  "directoryTabSchedule": "Schedule",
-  "directoryTabPayments": "Payments",
-  "directoryEmptyModule": "Nothing to show.",
-  "directoryRecordMissing": "Record not found",
-  "directoryRecordMissingHint": "That code is no longer in the directory.",
-  "directoryStatAverage": "Average",
-  "directoryStatCredits": "Credits passed",
-  "directoryPersonalData": "Student details",
-  "directoryFieldCode": "Code",
-  "directoryFieldEmail": "Email",
-  "directoryFieldPhone": "Phone",
-  "directoryFieldFaculty": "Faculty",
-  "directoryFieldSchool": "Program",
-  "directoryFieldPlan": "Curriculum",
-  "directoryFieldEntry": "Enrolled",
-  "directoryProgressByTerm": "Average per term",
-  "directoryCourseCredits": "{value} credits",
-  "@directoryCourseCredits": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "directoryAttendance": "Attendance {value}%",
-  "@directoryAttendance": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "directoryAccessExplainer": "Directory access is granted per code. System administrators are configured on the server and cannot be changed from here.",
-  "directoryAdmins": "System administrators",
-  "directoryAdminsHint": "They always have access and can grant it.",
-  "directoryGrantsActive": "{count, plural, =0{With access} =1{With access · 1} other{With access · {count}}}",
-  "@directoryGrantsActive": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "directoryGrantsRevoked": "Access revoked",
-  "directoryNoGrants": "You have not authorized anyone yet.",
-  "directoryGrantAdd": "Grant access",
-  "directoryGrantCodeLabel": "Code or ID",
-  "directoryGrantCodeHelp": "As it appears on the intranet.",
-  "directoryGrantConfirm": "Grant",
-  "directoryGrantFailed": "Could not change the access.",
-  "directoryGrantedBy": "Granted by {code}",
-  "@directoryGrantedBy": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      }
-    }
-  },
-  "directoryGrant": "Grant",
-  "directoryRevoke": "Revoke",
-  "directoryAdminOnlyTitle": "Administrators only",
-  "directoryAdminOnlyHint": "Granting access is reserved for system administrators.",
-  "termsItemDirectoryTitle": "The Students section",
-  "termsItemDirectoryBody": "It is a directory only authorized accounts can enter, and it shows up in the app only if yours is one of them. To check that, your username and password travel once to the Nexo server, which verifies them against SIGMA and does not store them; from then on a temporary session is used. Every time you open a student record, your code, the date and whose record you opened are logged.",
-  "termsItemThirdPartyTitle": "Other people's data",
-  "termsItemThirdPartyBody": "If you have directory access you will be seeing other people's information. Use it only for what you were authorized to: do not download, copy, share or publish it. Peru's Personal Data Protection Act (Law 29733) applies to you too, and access can be revoked at any time.",
-  "termsItemDemoDataTitle": "Demo data",
-  "termsItemDemoDataBody": "Until there is institutional authorization to query the real directory, the Students section shows generated test data: people who do not exist. When it is replaced with real data we will update these terms and ask you to accept them again.",
-  "directoryClearFilters": "Clear filters",
-  "directoryFieldCycle": "Term",
-  "directoryCumulativeAverage": "Cumulative average",
-  "directoryApprovedCourses": "Courses passed",
-  "directoryCoursesCount": "{count, plural, =1{1 course} other{{count} courses}}",
-  "@directoryCoursesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "directoryOverdueCount": "{count, plural, =1{1 overdue} other{{count} overdue}}",
-  "@directoryOverdueCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "guardianEntry": "I'm a parent or guardian",
-  "guardianTitle": "Guardian access",
-  "guardianHeadline": "Check your child's record",
-  "guardianIntro": "Sign in with your ID number and the PIN you were given. No university account needed.",
-  "guardianDniLabel": "ID number",
-  "guardianDniInvalid": "Enter the 8 digits of your ID",
-  "guardianPinLabel": "PIN",
-  "guardianPinHelp": "The 6 digits the university gave you",
-  "guardianPinInvalid": "The PIN has 6 digits",
-  "guardianEnter": "Enter",
-  "guardianBadCredentials": "Wrong ID or PIN. Check them and try again.",
-  "guardianLocked": "Too many failed attempts. Wait a few minutes before trying again.",
-  "guardianUnavailable": "Could not connect. Check your connection and try again.",
-  "guardianAuditNotice": "Every lookup is logged.",
-  "guardianPickTitle": "Who do you want to see?",
-  "guardianNoStudents": "No student is linked to your ID yet.",
-  "guardianSignOut": "Sign out",
-  "integTitle": "Connections",
-  "integSubtitle": "Share your schedule with your calendar or other apps. You decide, and you can take it back any time.",
-  "integShareTitle": "Share my schedule",
-  "integShareBody": "Your code, name, career, faculty and weekly schedule are shared. Never your grades or payments.",
-  "integShareOn": "Sharing your schedule",
-  "integShareOff": "You are not sharing anything",
-  "integShareStart": "Share",
-  "integShareSync": "Update schedule",
-  "integShareStop": "Stop sharing",
-  "integShareStopConfirm": "Your shared data, the calendar link and every app's access will be deleted.",
-  "integCalendarTitle": "Calendar",
-  "integCalendarBody": "Subscribe to your schedule in Google Calendar, Outlook or your phone's calendar. It updates by itself.",
-  "integCalendarCreate": "Create link",
-  "integCalendarRotate": "Generate a new link",
-  "integCalendarActive": "Link active. For security it is shown only when created.",
-  "integCalendarGoogle": "Add to Google Calendar",
-  "integCalendarOpen": "Open in my calendar",
-  "integCalendarCopy": "Copy link",
-  "integCalendarDisable": "Turn off",
-  "integCalendarNeedsShare": "Share your schedule first.",
-  "integAppsTitle": "Connected apps",
-  "integAppsEmpty": "No app has access.",
-  "integAppsConnect": "Connect an app",
-  "integAppsRevoke": "Remove access",
-  "integConnectHint": "Type the code the other app shows you",
-  "integConnectCode": "Code",
-  "integConnectContinue": "Continue",
-  "integConnectAsks": "{app} wants to see:",
-  "integScopeProfile": "Your profile: code, name, career and faculty",
-  "integScopeSchedule": "Your weekly schedule",
-  "integConnectNever": "It will not see your grades, payments or password.",
-  "integConnectApprove": "Allow",
-  "integConnectDeny": "Don't allow",
-  "integConnectNotFound": "The code does not exist or has expired.",
-  "integError": "Could not complete. Try again.",
-  "@integConnectAsks": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsPushGrades": "Grade notifications",
-  "settingsPushGradesSubtitle": "Get notified as soon as a teacher posts a grade.",
-  "settingsPushGradesError": "Couldn't change it. Check your connection and try again.",
-  "settingsPushGradesLoadError": "Couldn't load it. Tap to retry."
+  "gradesPromedioCiclo": "Term average"
 }

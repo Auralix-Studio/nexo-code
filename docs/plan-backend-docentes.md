@@ -1,5 +1,9 @@
 # Plan: backend Elixir para acceso docente autorizado
 
+> **Histórico (v2).** La v3.0.0 volvió a la arquitectura directa con SIGMA,
+> la Intranet y el Centro de Idiomas, sin backend propio. Este documento se
+> conserva como referencia y no describe la app actual.
+
 > Documento de diseño — borrador para discusión. Agosto 2026.
 
 ## 1. Objetivo

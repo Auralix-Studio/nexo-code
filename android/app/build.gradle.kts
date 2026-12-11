@@ -1,10 +1,10 @@
 import java.util.Base64
 import java.util.Properties
+import org.gradle.api.GradleException
 
 plugins {
     id("com.android.application")
     id("dev.flutter.flutter-gradle-plugin")
-    id("com.google.gms.google-services")
 }
 
 // Claves de firma para Play Store. Viven en android/key.properties, que NO se
@@ -75,23 +75,43 @@ android {
     val isBuildingBundle = gradle.startParameter.taskNames.any {
         it.contains("bundle", ignoreCase = true)
     }
+    if (isBuildingBundle && !isStoreBuild) {
+        throw GradleException(
+            "Los App Bundles (.aab) para Google Play deben compilarse con " +
+                "--dart-define=STORE_BUILD=true para desactivar el actualizador " +
+                "interno en Dart y omitir REQUEST_INSTALL_PACKAGES en Android. " +
+                "Usa scripts/build_play_store.ps1 o añade --dart-define=STORE_BUILD=true.",
+        )
+    }
+    val requireReleaseSigning =
+        (project.findProperty("requireReleaseSigning") as String?)?.toBoolean() == true
+    if (requireReleaseSigning && !hasReleaseKeystore) {
+        throw GradleException(
+            "Falta android/key.properties para firmar la release de Google Play. " +
+                "Copia android/key.properties.example y configura tu keystore de subida.",
+        )
+    }
     packaging {
         jniLibs {
             useLegacyPackaging = !isBuildingBundle && !isStoreBuild
         }
     }
 
-    // Distribución directa: permiso para instalar el APK descargado, el
-    // FileProvider que se lo pasa al instalador y la revisión diaria. Fuera
-    // del manifiesto principal para que un build de tienda nunca los lleve,
-    // aunque alguien olvide el flag: Play rechaza REQUEST_INSTALL_PACKAGES.
-    if (!isStoreBuild) {
+    // Distribución directa vs. tienda (Google Play):
+    // - Sin STORE_BUILD (APK directo): incluye REQUEST_INSTALL_PACKAGES, el
+    //   FileProvider, ApkInstaller, UpdateCheckJob y sus recursos XML/strings.
+    // - Con STORE_BUILD=true (Play Store): solo compila el stub sin efecto de
+    //   src/store/kotlin; ninguna clase, recurso ni permiso del instalador de
+    //   APKs entra en el .aab.
+    if (isStoreBuild) {
+        sourceSets.getByName("main").java.srcDir("src/store/kotlin")
+    } else {
+        sourceSets.getByName("main").java.srcDir("src/direct/kotlin")
+        sourceSets.getByName("main").res.srcDir("src/direct/res")
         for (type in listOf("debug", "profile", "release")) {
             sourceSets.getByName(type).manifest.srcFile("src/direct/AndroidManifest.xml")
         }
     }
-
-
 
     signingConfigs {
         if (hasReleaseKeystore) {
@@ -115,6 +135,13 @@ android {
             // Reducir codigo y recursos Android en las compilaciones release.
             isMinifyEnabled = true
             isShrinkResources = true
+
+            // Empaqueta símbolos nativos en el .aab para simbolizar cierres
+            // nativos en Android Vitals (Google Play los retira antes de servir
+            // los APK al usuario, por lo que no aumenta el tamaño de descarga).
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
 
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -148,7 +175,9 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-    // FileProvider, para pasarle el APK descargado al instalador. Ya llega por
-    // los plugins; se declara porque el código propio lo usa directamente.
-    implementation("androidx.core:core:1.13.1")
+    if (!isStoreBuild) {
+        // FileProvider y NotificationCompat para el instalador directo
+        // (src/direct). No se añaden en builds de Google Play.
+        implementation("androidx.core:core:1.13.1")
+    }
 }

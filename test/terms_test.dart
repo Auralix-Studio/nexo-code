@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexo/core/config.dart';
-import 'package:nexo/core/storage.dart';
 import 'package:nexo/core/secret_store.dart';
+import 'package:nexo/core/storage.dart';
 import 'package:nexo/features/legal/terms_screen.dart';
 import 'package:nexo/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -40,17 +40,14 @@ void main() {
   });
 
   testWidgets(
-    'los términos cubren el dispositivo, los cambios y el directorio',
+    'los términos cubren privacidad directa, el dispositivo y los cambios',
     (tester) async {
       await tester.pumpWidget(_app(const TermsScreen()));
       await tester.pumpAndSettle();
 
-      // La lista es larga: hay que bajar hasta cada bloque para comprobarlo.
       for (final title in [
+        'Tus datos y privacidad',
         'Lo que queda en tu dispositivo',
-        'El apartado Estudiantes',
-        'Datos de otras personas',
-        'Datos de demostración',
         'Cambios en estos términos',
         'Versión ${LegalTerms.version}',
       ]) {
@@ -64,11 +61,18 @@ void main() {
     },
   );
 
-  testWidgets('no mencionan integraciones retiradas', (tester) async {
+  testWidgets('no mencionan backend ni integraciones retiradas', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app(const TermsScreen()));
     await tester.pumpAndSettle();
 
-    for (final gone in ['Cuenta de Microsoft', 'Teams']) {
+    for (final gone in [
+      'Cuenta de Microsoft',
+      'Teams',
+      'api.nexo.aurx.pro',
+      'El apartado Estudiantes',
+    ]) {
       expect(find.textContaining(gone), findsNothing, reason: gone);
     }
   });

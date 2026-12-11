@@ -355,9 +355,9 @@
   "termsItemWhatTitle": "Qué es Nexo",
   "termsItemWhatBody": "Aplicación independiente y no oficial, creada por y para estudiantes, que reorganiza tu información académica de la UPLA de forma más clara. No está afiliada ni respaldada por la UPLA.",
   "termsItemPrivacyTitle": "Tus datos y privacidad",
-  "termsItemPrivacyBody": "La app solo habla con la API de Nexo (api.nexo.aurx.pro), alojada en Microsoft Azure con MongoDB Atlas como base de datos. La API inicia sesión en SIGMA, la Intranet y el Centro de Idiomas en tu nombre: tu contraseña se usa una vez y nunca se guarda en el servidor. Las sesiones de la universidad se guardan cifradas y se borran al cerrar sesión. No hay publicidad ni analítica.",
+  "termsItemPrivacyBody": "Tus credenciales y tus datos académicos se guardan en tu dispositivo. Nexo no usa servidores intermedios: las consultas van directamente a los servicios de la UPLA (Intranet, SIGMA y Centro de Idiomas), igual que el portal oficial. Solo se consultan GitHub y el CDN de actualizaciones para verificar versiones nuevas, sin enviar datos académicos. No hay publicidad ni analítica.",
   "termsItemSecurityTitle": "Seguridad",
-  "termsItemSecurityBody": "Todo viaja cifrado (TLS). En el servidor, las sesiones de la universidad se cifran con AES-256-GCM, las peticiones tienen límites y las acciones sensibles quedan en un registro de auditoría. En el dispositivo, las credenciales se guardan en el almacén seguro del sistema (en el navegador, solo en memoria). Cerrar sesión borra las sesiones del servidor, las credenciales y la caché.",
+  "termsItemSecurityBody": "Todo viaja cifrado (TLS). En móvil y escritorio, las credenciales se protegen con el almacén seguro del sistema. En el navegador, la sesión permanece solo en memoria y debes iniciar sesión de nuevo al recargar. Los datos académicos se guardan localmente para funcionar sin conexión. Cerrar sesión elimina credenciales y caché.",
   "termsItemResponsibleTitle": "Uso responsable",
   "termsItemResponsibleBody": "Accede solo a tu propia información y con tus propias credenciales. Usar credenciales ajenas puede constituir delito (Ley N.º 30096). Si eres docente, los datos de tus estudiantes son confidenciales y solo pueden usarse con fines académicos (Ley N.º 29733).",
   "termsItemDisclaimerTitle": "Sin garantías",
@@ -386,6 +386,8 @@
   "aboutDetailsPlatformsValue": "Android · iOS · Web · Escritorio",
   "aboutDetailsTechLabel": "Tecnología",
   "aboutDetailsTechValue": "Flutter",
+  "aboutLicensesTitle": "Licencias de código abierto",
+  "aboutLicensesSubtitle": "Avisos de las bibliotecas utilizadas por Nexo",
   "developerGithubCopied": "Enlace de GitHub copiado",
   "developerSubtitle": "Quién creó Nexo",
   "developerRole": "Desarrollador independiente · Estudiante UPLA",
@@ -459,7 +461,9 @@
   "connectivityStatusTitle": "Estado de Conexión",
   "connectivityDiagnosticsSubtitle": "Diagnóstico en tiempo real",
   "connectivityInternet": "Conexión a Internet",
-  "connectivityNexo": "Servidor de Nexo",
+  "connectivityIntranet": "Intranet UPLA",
+  "connectivitySigma": "SIGMA UPLA",
+  "connectivityIdiomas": "Centro de Idiomas",
   "connectivityBackupNote": "Los datos locales de respaldo se usarán automáticamente cuando no haya conexión con los servidores.",
   "connectivityOnline": "En línea",
   "connectivityOffline": "Caído",
@@ -850,14 +854,13 @@
     }
   },
   "termsItemRightsTitle": "Tus derechos",
-  "termsItemRightsBody": "Puedes revisar tus datos en la app, actualizarlos en los sistemas de la UPLA, borrar tus sesiones y la caché cerrando sesión y desactivar cada función opcional. Para ejercer tus derechos de acceso, rectificación, cancelación y oposición, o pedir que borremos lo que el servidor guarda de ti, escríbenos desde Soporte; también puedes acudir a la Autoridad Nacional de Protección de Datos Personales.",
+  "termsItemRightsBody": "Tus datos están en tu dispositivo, así que los controlas tú: puedes revisarlos, actualizarlos en los sistemas de la UPLA o borrarlos cerrando sesión. Para ejercer tus derechos de acceso, rectificación, cancelación y oposición, escríbenos desde Soporte; también puedes acudir a la Autoridad Nacional de Protección de Datos Personales.",
   "termsHeaderUpdatedPre": "Cambiamos algo",
-  "termsUpdatedNotice": "Actualizamos nuestros documentos: ahora la app se conecta a la API de Nexo, que inicia sesión en la UPLA por ti sin guardar tu contraseña. Léelos antes de continuar.",
-  "termsChangesTitle": "Qué cambió",
+  "termsUpdatedNotice": "Actualizamos nuestros documentos: Nexo vuelve a conectarse directamente desde tu dispositivo a los servicios de la UPLA, sin servidor intermedio. Léelos antes de continuar.",
   "termsItemDeviceTitle": "Lo que queda en tu dispositivo",
   "termsItemDeviceBody": "Nexo guarda una copia local de tu horario, tus notas y tus pagos para funcionar sin conexión, y programa las notificaciones y los widgets en el propio dispositivo. Todo eso se borra al cerrar sesión.",
   "termsItemChangesTitle": "Cambios en estos términos",
-  "termsItemChangesBody": "Si cambia algo importante en cómo se tratan tus datos, publicaremos una nueva versión y la app te la mostrará con un resumen de los cambios antes de que sigas, sin necesidad de actualizarla. Puedes releerlos cuando quieras desde Perfil, en Términos y privacidad.",
+  "termsItemChangesBody": "Si cambia algo importante en cómo se tratan tus datos, actualizaremos estos términos y te pediremos aceptarlos de nuevo antes de continuar. Puedes releerlos cuando quieras desde Perfil, en Términos y privacidad.",
   "termsVersionLine": "Versión {version} · Actualizado el {date}",
   "@termsVersionLine": {
     "placeholders": {
@@ -1501,195 +1504,5 @@
   "uninstallSuccessTitle": "¡Desinstalación exitosa!",
   "uninstallSuccessBody": "Nexo UPLA ha sido removido. Limpiando directorios...",
   "uninstallErrorTitle": "Error al desinstalar",
-  "gradesPromedioCiclo": "Promedio del ciclo",
-  "tabDirectory": "Estudiantes",
-  "directoryTitle": "Estudiantes",
-  "directorySubtitle": "Directorio institucional",
-  "directoryCount": "{count, plural, =0{Sin estudiantes} =1{1 estudiante} other{{count} estudiantes}}",
-  "@directoryCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "directorySearchHint": "Buscar por nombre o código",
-  "directoryFilterSchool": "Escuela",
-  "directoryAllSchools": "Todas las escuelas",
-  "directoryCycle": "Ciclo {n}",
-  "@directoryCycle": {
-    "placeholders": {
-      "n": {
-        "type": "String"
-      }
-    }
-  },
-  "directoryNoResults": "Sin resultados",
-  "directoryNoResultsHint": "Prueba con otro nombre, código o filtro.",
-  "directoryEndOfList": "{count, plural, =1{1 estudiante en total} other{{count} estudiantes en total}}",
-  "@directoryEndOfList": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "directoryManageAccess": "Gestionar acceso",
-  "directoryDeniedTitle": "Sin acceso al directorio",
-  "directoryDeniedHint": "Tu cuenta no está autorizada. Pídeselo a un administrador del sistema.",
-  "directoryUnavailableTitle": "No se pudo conectar",
-  "directoryUnavailableHint": "Revisa tu conexión e inténtalo de nuevo.",
-  "directoryRecordTitle": "Ficha del estudiante",
-  "directoryTabGrades": "Notas",
-  "directoryTabSchedule": "Horario",
-  "directoryTabPayments": "Pagos",
-  "directoryEmptyModule": "Sin datos que mostrar.",
-  "directoryRecordMissing": "Ficha no encontrada",
-  "directoryRecordMissingHint": "Ese código ya no está en el directorio.",
-  "directoryStatAverage": "Promedio",
-  "directoryStatCredits": "Créditos aprobados",
-  "directoryPersonalData": "Datos del estudiante",
-  "directoryFieldCode": "Código",
-  "directoryFieldEmail": "Correo",
-  "directoryFieldPhone": "Teléfono",
-  "directoryFieldFaculty": "Facultad",
-  "directoryFieldSchool": "Escuela",
-  "directoryFieldPlan": "Plan",
-  "directoryFieldEntry": "Ingreso",
-  "directoryProgressByTerm": "Promedio por ciclo",
-  "directoryCourseCredits": "{value} créditos",
-  "@directoryCourseCredits": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "directoryAttendance": "Asistencia {value}%",
-  "@directoryAttendance": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "directoryAccessExplainer": "El acceso al directorio se concede por código. Los administradores del sistema se configuran en el servidor y no se pueden cambiar desde aquí.",
-  "directoryAdmins": "Administradores del sistema",
-  "directoryAdminsHint": "Pueden entrar siempre y repartir el acceso.",
-  "directoryGrantsActive": "{count, plural, =0{Con acceso} =1{Con acceso · 1} other{Con acceso · {count}}}",
-  "@directoryGrantsActive": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "directoryGrantsRevoked": "Acceso revocado",
-  "directoryNoGrants": "Todavía no autorizaste a nadie.",
-  "directoryGrantAdd": "Dar acceso",
-  "directoryGrantCodeLabel": "Código o DNI",
-  "directoryGrantCodeHelp": "Tal como aparece en la Intranet.",
-  "directoryGrantConfirm": "Conceder",
-  "directoryGrantFailed": "No se pudo cambiar el acceso.",
-  "directoryGrantedBy": "Concedido por {code}",
-  "@directoryGrantedBy": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      }
-    }
-  },
-  "directoryGrant": "Dar acceso",
-  "directoryRevoke": "Revocar",
-  "directoryAdminOnlyTitle": "Solo administradores",
-  "directoryAdminOnlyHint": "Repartir el acceso está reservado a los administradores del sistema.",
-  "termsItemDirectoryTitle": "El apartado Estudiantes",
-  "termsItemDirectoryBody": "Es un directorio al que solo entran las cuentas autorizadas, y aparece en la app únicamente si la tuya lo está. Para comprobarlo, tu usuario y tu contraseña viajan una sola vez al servidor de Nexo, que los verifica contra SIGMA y no los guarda; a partir de ahí se usa una sesión temporal. Cada vez que abres la ficha de un estudiante queda registrado tu código, la fecha y a quién consultaste.",
-  "termsItemThirdPartyTitle": "Datos de otras personas",
-  "termsItemThirdPartyBody": "Si tienes acceso al directorio estarás viendo información de terceros. Úsala solo para aquello que te fue autorizado: no la descargues, copies, compartas ni publiques. La Ley 29733 de Protección de Datos Personales también te alcanza a ti, y el acceso puede revocarse en cualquier momento.",
-  "termsItemDemoDataTitle": "Datos de demostración",
-  "termsItemDemoDataBody": "Mientras no exista autorización institucional para consultar el directorio real, el apartado Estudiantes muestra datos generados para pruebas: personas que no existen. Cuando se sustituyan por datos reales actualizaremos estos términos y te pediremos aceptarlos otra vez.",
-  "directoryClearFilters": "Limpiar filtros",
-  "directoryFieldCycle": "Ciclo",
-  "directoryCumulativeAverage": "Promedio acumulado",
-  "directoryApprovedCourses": "Cursos aprobados",
-  "directoryCoursesCount": "{count, plural, =1{1 curso} other{{count} cursos}}",
-  "@directoryCoursesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "directoryOverdueCount": "{count, plural, =1{1 vencida} other{{count} vencidas}}",
-  "@directoryOverdueCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "guardianEntry": "Soy padre, madre o apoderado",
-  "guardianTitle": "Acceso de apoderado",
-  "guardianHeadline": "Consulta la ficha de tu hijo",
-  "guardianIntro": "Ingresa con tu DNI y el PIN que te entregaron. No necesitas cuenta de la universidad.",
-  "guardianDniLabel": "DNI",
-  "guardianDniInvalid": "Ingresa los 8 dígitos de tu DNI",
-  "guardianPinLabel": "PIN",
-  "guardianPinHelp": "Los 6 dígitos que te dio la universidad",
-  "guardianPinInvalid": "El PIN tiene 6 dígitos",
-  "guardianEnter": "Entrar",
-  "guardianBadCredentials": "DNI o PIN incorrectos. Revísalos e inténtalo de nuevo.",
-  "guardianLocked": "Demasiados intentos fallidos. Espera unos minutos antes de volver a probar.",
-  "guardianUnavailable": "No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.",
-  "guardianAuditNotice": "Cada consulta queda registrada.",
-  "guardianPickTitle": "¿A quién quieres ver?",
-  "guardianNoStudents": "Todavía no hay ningún estudiante vinculado a tu DNI.",
-  "guardianSignOut": "Salir",
-  "integTitle": "Conexiones",
-  "integSubtitle": "Comparte tu horario con tu calendario o con otras apps. Tú decides y puedes quitarlo cuando quieras.",
-  "integShareTitle": "Compartir mi horario",
-  "integShareBody": "Se comparte tu código, nombre, carrera, facultad y tu horario semanal. Nunca tus notas ni tus pagos.",
-  "integShareOn": "Compartiendo tu horario",
-  "integShareOff": "No estás compartiendo nada",
-  "integShareStart": "Compartir",
-  "integShareSync": "Actualizar horario",
-  "integShareStop": "Dejar de compartir",
-  "integShareStopConfirm": "Se borrarán tus datos compartidos, el enlace del calendario y el acceso de todas las apps.",
-  "integCalendarTitle": "Calendario",
-  "integCalendarBody": "Suscribe tu horario en Google Calendar, Outlook o el calendario de tu teléfono. Se actualiza solo.",
-  "integCalendarCreate": "Crear enlace",
-  "integCalendarRotate": "Generar nuevo enlace",
-  "integCalendarActive": "Enlace activo. Por seguridad solo se muestra al crearlo.",
-  "integCalendarGoogle": "Añadir a Google Calendar",
-  "integCalendarOpen": "Abrir en mi calendario",
-  "integCalendarCopy": "Copiar enlace",
-  "integCalendarDisable": "Desactivar",
-  "integCalendarNeedsShare": "Primero comparte tu horario.",
-  "integAppsTitle": "Apps conectadas",
-  "integAppsEmpty": "Ninguna app tiene acceso.",
-  "integAppsConnect": "Conectar una app",
-  "integAppsRevoke": "Quitar acceso",
-  "integConnectHint": "Escribe el código que te muestra la otra app",
-  "integConnectCode": "Código",
-  "integConnectContinue": "Continuar",
-  "integConnectAsks": "{app} quiere ver:",
-  "integScopeProfile": "Tu perfil: código, nombre, carrera y facultad",
-  "integScopeSchedule": "Tu horario semanal",
-  "integConnectNever": "No podrá ver tus notas, pagos ni tu contraseña.",
-  "integConnectApprove": "Permitir",
-  "integConnectDeny": "No permitir",
-  "integConnectNotFound": "El código no existe o ya venció.",
-  "integError": "No se pudo completar. Intenta de nuevo.",
-  "@integConnectAsks": {
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsPushGrades": "Notificaciones de notas",
-  "settingsPushGradesSubtitle": "Te avisamos al instante cuando un docente registra una nota.",
-  "settingsPushGradesError": "No se pudo cambiar. Revisa tu conexión e inténtalo de nuevo.",
-  "settingsPushGradesLoadError": "No se pudo consultar. Toca para reintentar."
+  "gradesPromedioCiclo": "Promedio del ciclo"
 }

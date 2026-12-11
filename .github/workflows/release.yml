@@ -55,6 +55,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+          # Versión fija: un stable nuevo no debe cambiar el build sin aviso.
+          flutter-version: 3.50.3
           cache: true
 
       - name: Install Linux Dependencies
@@ -66,11 +68,13 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # Firma de release: sin estos secretos el APK sale firmado con la clave
-      # de depuración y NO se puede instalar encima de una versión firmada.
+      # Firma de release: sin estos secretos el build se detiene. Un APK firmado
+      # con la clave de depuración no se instala encima de una versión firmada
+      # y el actualizador de la app lo rechaza.
       # Secretos: ANDROID_KEYSTORE_BASE64 (base64 del .jks), ANDROID_KEYSTORE_PASSWORD,
       # ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
       - name: Configurar firma Android
+        id: android_signing
         if: matrix.target == 'android'
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -79,8 +83,9 @@ jobs:
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_B64" ]; then
-            echo "::warning::Sin ANDROID_KEYSTORE_BASE64: el APK se firmará con la clave de depuración."
-            exit 0
+            echo "has_keystore=false" >> "$GITHUB_OUTPUT"
+            echo "::error::Falta ANDROID_KEYSTORE_BASE64: no se publica un APK firmado con la clave de depuración."
+            exit 1
           fi
           echo "$KEYSTORE_B64" | base64 --decode > android/nexo-release.jks
           {
@@ -89,17 +94,7 @@ jobs:
             echo "keyAlias=${KEY_ALIAS:-nexo}"
             echo "keyPassword=$KEY_PASS"
           } > android/key.properties
-
-      - name: Configurar Firebase Android
-        if: matrix.target == 'android'
-        env:
-          GOOGLE_SERVICES_B64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
-        run: |
-          if [ -z "$GOOGLE_SERVICES_B64" ]; then
-            echo "::error::Falta el secreto GOOGLE_SERVICES_JSON_BASE64 para compilar Android con FCM."
-            exit 1
-          fi
-          echo "$GOOGLE_SERVICES_B64" | base64 --decode > android/app/google-services.json
+          echo "has_keystore=true" >> "$GITHUB_OUTPUT"
 
       # Universal solo con ARM (x86_64 es de emuladores: tiene su propio APK).
       # --obfuscate/--split-debug-info quitan ~1,5 MB por arquitectura; los
@@ -116,6 +111,15 @@ jobs:
           cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk dist/nexo-${{ env.TAG }}-armv7.apk
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk dist/nexo-${{ env.TAG }}-arm64.apk
           cp build/app/outputs/flutter-apk/app-x86_64-release.apk dist/nexo-${{ env.TAG }}-x86_64.apk
+
+      # App Bundle (.aab) firmado para subir a Google Play Console. Se guarda
+      # solo como artefacto privado de GitHub Actions (no va al release público).
+      - name: Build Android Play Store (.aab)
+        if: matrix.target == 'android' && steps.android_signing.outputs.has_keystore == 'true'
+        run: |
+          flutter build appbundle --release --dart-define=STORE_BUILD=true --obfuscate --split-debug-info=build/symbols/play-store --android-skip-build-dependency-validation
+          mkdir -p dist-play
+          cp build/app/outputs/bundle/release/app-release.aab dist-play/nexo-${{ env.TAG }}-play-store.aab
 
       - name: Build Windows
         if: matrix.target == 'windows'
@@ -169,6 +173,15 @@ jobs:
         with:
           name: symbols-android-${{ env.TAG }}
           path: build/symbols
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Guardar App Bundle de Play Store
+        if: matrix.target == 'android' && steps.android_signing.outputs.has_keystore == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: play-store-android-${{ env.TAG }}
+          path: dist-play/*
           if-no-files-found: error
           retention-days: 90
 
@@ -240,8 +253,8 @@ jobs:
           cat dist/RELEASE_NOTES.md >> "$GITHUB_STEP_SUMMARY"
 
       # Copias con nombre fijo (sin versión) para enlazar desde la web:
-      # https://github.com/Auralix-Studio/nexo/releases/latest/download/nexo-android.apk
-      # siempre descarga la última versión, sin pasar por la API de GitHub.
+      # https://dl.aurx.pro/nexo/apk/nexo-android.apk (R2, sin redirecciones) y
+      # https://github.com/Auralix-Studio/nexo/releases/latest/download/nexo-android.apk (espejo).
       - name: Copias con nombre estable
         run: |
           mkdir -p dist/latest
@@ -255,6 +268,53 @@ jobs:
           copy macos.zip          nexo-macos.zip
           copy linux-x64.tar.gz   nexo-linux-x64.tar.gz
           ls -la dist/latest
+
+      # Descargas directas HTTP 200 desde Cloudflare R2 (bucket global aurx-dl -> dl.aurx.pro/nexo/...).
+      # Se sube antes de actualizar version.json para que los archivos ya existan en CDN.
+      - name: Subir artefactos a Cloudflare R2 (aurx-dl)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ENDPOINT: https://e607800cfece0c2b43e67f528937ff7d.r2.cloudflarestorage.com
+          R2_BUCKET: aurx-dl
+        run: |
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "::warning::Faltan R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY: se omite la subida a dl.aurx.pro."
+            exit 0
+          fi
+          upload_bin() {
+            local suffix="$1" folder="$2" stable="$3" ct="$4"
+            local name="nexo-${TAG}-${suffix}"
+            local src="dist/${name}"
+            if [ ! -f "$src" ]; then
+              echo "::warning::Falta $src para R2"
+              return 0
+            fi
+            aws s3 cp "$src" "s3://${R2_BUCKET}/nexo/releases/${TAG}/${folder}/${name}" \
+              --endpoint-url "$R2_ENDPOINT" --content-type "$ct"
+            aws s3 cp "s3://${R2_BUCKET}/nexo/releases/${TAG}/${folder}/${name}" \
+              "s3://${R2_BUCKET}/nexo/${folder}/${stable}" \
+              --endpoint-url "$R2_ENDPOINT" --content-type "$ct" --metadata-directive REPLACE
+          }
+          upload_bin universal.apk    apk     nexo-android.apk         application/vnd.android.package-archive
+          upload_bin arm64.apk        apk     nexo-android-arm64.apk   application/vnd.android.package-archive
+          upload_bin armv7.apk        apk     nexo-android-armv7.apk   application/vnd.android.package-archive
+          upload_bin x86_64.apk       apk     nexo-android-x86_64.apk  application/vnd.android.package-archive
+          upload_bin setup-x64.exe    windows nexo-windows-setup.exe   application/vnd.microsoft.portable-executable
+          upload_bin windows-x64.zip  windows nexo-windows-x64.zip     application/zip
+          upload_bin macos.zip        macos   nexo-macos.zip           application/zip
+          upload_bin linux-x64.tar.gz linux   nexo-linux-x64.tar.gz    application/gzip
+          for sum in SHA256SUMS.txt SHA256SUMS-windows.txt; do
+            if [ -f "dist/${sum}" ]; then
+              aws s3 cp "dist/${sum}" "s3://${R2_BUCKET}/nexo/releases/${TAG}/${sum}" \
+                --endpoint-url "$R2_ENDPOINT" --content-type "text/plain; charset=utf-8"
+              aws s3 cp "s3://${R2_BUCKET}/nexo/releases/${TAG}/${sum}" "s3://${R2_BUCKET}/nexo/${sum}" \
+                --endpoint-url "$R2_ENDPOINT" --content-type "text/plain; charset=utf-8" --metadata-directive REPLACE
+            fi
+          done
 
       - name: Crear release
         uses: softprops/action-gh-release@v3
@@ -322,3 +382,48 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "chore: actualizar sitio para ${TAG}"
           git push
+
+      # El bucket R2 solo conserva la versión reciente (para la web y el actualizador
+      # de la app); el historial completo queda en GitHub Releases. Se limpia recién
+      # después de publicar version.json y solo si ${TAG} existe realmente en R2.
+      - name: Limpiar versiones anteriores en Cloudflare R2 (aurx-dl)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ENDPOINT: https://e607800cfece0c2b43e67f528937ff7d.r2.cloudflarestorage.com
+          R2_BUCKET: aurx-dl
+        run: |
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            exit 0
+          fi
+          if ! aws s3api head-object \
+            --bucket "$R2_BUCKET" \
+            --key "nexo/releases/${TAG}/apk/nexo-${TAG}-universal.apk" \
+            --endpoint-url "$R2_ENDPOINT" >/dev/null 2>&1; then
+            echo "::warning::${TAG} no está presente en R2; se omite la limpieza de versiones anteriores."
+            exit 0
+          fi
+          keep="nexo/releases/${TAG}/"
+          prefixes=$(aws s3api list-objects-v2 \
+            --bucket "$R2_BUCKET" \
+            --prefix "nexo/releases/" \
+            --delimiter "/" \
+            --endpoint-url "$R2_ENDPOINT" \
+            --query 'CommonPrefixes[].Prefix' \
+            --output text)
+          for p in $prefixes; do
+            [ -z "$p" ] || [ "$p" = "None" ] && continue
+            if [ "$p" = "$keep" ]; then
+              echo "Conservando versión actual en R2: $p"
+              continue
+            fi
+            case "$p" in
+              nexo/releases/v*)
+                echo "Eliminando versión anterior de R2: $p"
+                aws s3 rm "s3://${R2_BUCKET}/${p}" --recursive --endpoint-url "$R2_ENDPOINT"
+                ;;
+            esac
+          done
