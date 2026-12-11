@@ -1,5 +1,9 @@
 # Evaluación de endpoints — módulo docente
 
+> **Histórico (v2).** La v3.0.0 volvió a la arquitectura directa con SIGMA,
+> la Intranet y el Centro de Idiomas, sin backend propio. Este documento se
+> conserva como referencia y no describe la app actual.
+
 > Revisión técnica · octubre 2026. Fuente autoritativa: el **frontend de
 > producción de SIGMA** (`https://sigma.upla.edu.pe`, bundle `assets/index-*.js`),
 > que es el cliente oficial y define cómo se llaman realmente los endpoints.

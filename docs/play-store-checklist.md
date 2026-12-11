@@ -24,7 +24,7 @@ Salida:
 ## 2. Requisitos técnicos cubiertos en el proyecto
 
 - **ID de aplicación:** `pro.aurx.nexo`
-- **SDK:** `minSdk = 24`, `compileSdk = 36`, `targetSdk = 36` (Android 16).
+- **SDK:** `minSdk = 24`; `compileSdk` y `targetSdk` vienen de la versión de Flutter fijada en la CI (`flutter.compileSdkVersion` y `flutter.targetSdkVersion`). Confirma en Play Console que el `targetSdk` del `.aab` cumple el mínimo vigente.
 - **Alineación de páginas de 16 KB:** bibliotecas nativas sin comprimir en `.aab` (`useLegacyPackaging = false`) y `sqlite3_flutter_libs >= 0.5.25` verificadas con `llvm-readelf`.
 - **Aislamiento total del actualizador directo:** en `STORE_BUILD=true` solo se compila `android/app/src/store/kotlin/pro/aurx/nexo/DirectUpdaterBridge.kt` (no-op). No entran en el `.aab` `ApkInstaller`, `UpdateCheckJob`, `nexo_update_paths.xml`, `FileProvider (.updates)` ni `REQUEST_INSTALL_PACKAGES`. Además, Gradle bloquea cualquier `bundle*` sin `STORE_BUILD=true`.
 - **Red y respaldos seguros:** `usesCleartextTraffic="false"` (HTTPS obligatorio), `allowBackup="false"`, `fullBackupContent="false"` y `dataExtractionRules="@xml/data_extraction_rules"` (Android 12+).

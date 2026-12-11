@@ -151,7 +151,7 @@ msix_config:
   publisher_display_name: Auralix
   identity_name: Auralix.Nexo-UPLA
   publisher: CN=0C513058-5490-4C90-BD21-30ED8BB68E51
-  msix_version: 1.6.4.0
+  msix_version: 3.0.0.0           # súbela junto con la versión de la app en cada envío a la Store
   logo_path: assets/icon.png
   capabilities: internetClient
   store: true
