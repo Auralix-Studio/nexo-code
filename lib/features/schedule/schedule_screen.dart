@@ -39,8 +39,11 @@ class _HorarioScreenState extends State<ScheduleScreen> {
       widget.teacher ? widget.store.teacherSchedule : widget.store.schedule;
 
   Future<void> _reload({bool force = false}) => widget.teacher
-      ? widget.store.loadDocenteHorario()
-      : widget.store.loadHorarioActual(force: force);
+      ? widget.store.loadDocenteHorario(force: force)
+      : Future.wait([
+          widget.store.loadHorarioActual(force: force),
+          widget.store.loadIdiomasMatricula(force: force),
+        ]).then((_) {});
 
   String get _operation =>
       widget.teacher ? 'loadDocenteHorario' : 'loadHorarioActual';

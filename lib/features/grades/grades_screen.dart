@@ -18,15 +18,7 @@ import 'package:nexo/shared/widgets/section_card.dart';
 import 'package:nexo/shared/widgets/skeleton.dart';
 import 'package:nexo/shared/util/clipboard_helper.dart';
 import 'package:nexo/shared/widgets/status_chip.dart';
-import 'package:nexo/domain/passing_rule.dart';
 import 'package:nexo/core/design/tokens.dart';
-
-Color _gradeColor(num? n) {
-  if (n == null) return NexoTheme.textMuted;
-  if (n >= 14) return NexoTheme.success;
-  if (n >= PassingRule.current.threshold) return NexoTheme.info;
-  return NexoTheme.danger;
-}
 
 class GradesScreen extends StatefulWidget {
   const GradesScreen({super.key, required this.store});
@@ -316,7 +308,7 @@ class _CursoTile extends StatelessWidget {
     // en proceso; el servidor entrega el promedio redondeado.
     final avg = store.realAverageOf(course);
     final avgText = avg == null ? '—' : avg.toStringAsFixed(2);
-    final color = _gradeColor(avg);
+    final color = gradeColor(avg);
     return Material(
       color: Colors.transparent,
       borderRadius: AppRadii.rLg,

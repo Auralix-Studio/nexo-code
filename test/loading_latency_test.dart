@@ -10,7 +10,7 @@ import 'package:nexo/core/storage.dart';
 import 'package:nexo/data/app_store.dart';
 import 'package:nexo/data/local/cache_manager.dart';
 import 'package:nexo/data/services/connectivity_service.dart';
-import 'package:nexo/data/repositories/nexo_repository.dart';
+import 'package:nexo/data/repositories/sigma_repository.dart';
 import 'package:nexo/domain/models.dart';
 import 'package:nexo/domain/unified_models.dart';
 
@@ -27,7 +27,7 @@ class _Network extends Fake implements Connectivity {
   }
 }
 
-class _Repo extends Fake implements NexoRepository {}
+class _Repo extends Fake implements SigmaRepository {}
 
 class _Cache extends Fake implements CacheManager {}
 
@@ -47,7 +47,6 @@ class _Store extends AppStore {
   final summaryStarted = Completer<void>();
   final boletaStarted = Completer<void>();
   int periodCalls = 0;
-  int idiomasCalls = 0;
   bool profileStarted = false;
   @override
   Future<List<Term>?> loadPeriodos({bool force = false}) {
@@ -82,13 +81,13 @@ class _Store extends AppStore {
   @override
   Future<List<TermAverage>?> loadPromedios({bool force = false}) async => [];
   @override
-  Future<void> loadIdiomasMatricula({bool force = false}) {
-    idiomasCalls++;
-    return idiomasReady.future;
-  }
-
+  Future<void> loadIdiomasMatricula({bool force = false}) => idiomasReady.future;
   @override
-  Future<GradesSummary?> loadResumen({bool force = false}) async {
+  Future<GradesSummary?> loadResumen(
+    String plan,
+    String level, {
+    bool force = false,
+  }) async {
     summaryStarted.complete();
     return null;
   }
@@ -125,7 +124,7 @@ void main() {
     await connection.firstCheckDone.timeout(const Duration(seconds: 1));
   });
 
-  test('academic data waits for period, not payments; no languages', () async {
+  test('academic data waits for period, not payments or languages', () async {
     SharedPreferences.setMockInitialValues({});
     await AppStorage.init(secrets: MemorySecretStore());
     final connection = ConnectivityService();
@@ -141,9 +140,9 @@ void main() {
     await store.summaryStarted.future.timeout(const Duration(seconds: 1));
     await store.boletaStarted.future.timeout(const Duration(seconds: 1));
     expect(store.paymentsReady.isCompleted, isFalse);
+    expect(store.idiomasReady.isCompleted, isFalse);
     store.paymentsReady.complete([]);
+    store.idiomasReady.complete();
     await Future.wait([first, duplicate]);
-    // `/schedule` ya trae Idiomas: el inicio no pide `/languages`.
-    expect(store.idiomasCalls, 0);
   });
 }

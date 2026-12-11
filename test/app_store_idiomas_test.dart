@@ -3,7 +3,7 @@ import 'package:nexo/data/app_store.dart';
 import 'package:nexo/data/local/cache_manager.dart';
 import 'package:nexo/core/error_handler.dart';
 import 'package:nexo/data/services/connectivity_service.dart';
-import 'package:nexo/data/repositories/nexo_repository.dart';
+import 'package:nexo/data/repositories/sigma_repository.dart';
 import 'package:nexo/domain/idiomas_models.dart';
 import 'package:nexo/domain/unified_models.dart';
 
@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nexo/core/storage.dart';
 import 'package:nexo/core/secret_store.dart';
 
-class FakeNexoRepository extends Fake implements NexoRepository {}
+class FakeSigmaRepository extends Fake implements SigmaRepository {}
 
 class FakeCacheManager extends Fake implements CacheManager {}
 
@@ -27,7 +27,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       await AppStorage.init(secrets: MemorySecretStore());
       store = AppStore(
-        FakeNexoRepository(),
+        FakeSigmaRepository(),
         cache: FakeCacheManager(),
         errorHandler: FakeErrorHandler(),
         connectivity: FakeConnectivityService(),
@@ -94,25 +94,10 @@ void main() {
       expect(vigentes.first.asigId, 'ING002');
     });
 
-    test('schedule es el de /schedule: no combina /languages', () {
-      const idiomas = ScheduleClass(
-        id: 'ING_NEW',
-        nrc: '',
-        subject: 'INGLES NUEVO',
-        modality: 'VIRTUAL',
-        section: 'A',
-        level: '',
-        campus: 'VIRTUAL',
-        building: '',
-        room: '2',
-        note: '',
-        teacher: 'Centro de Idiomas',
-        weekday: 2,
-        dayName: 'MA',
-        startTime: '10:00',
-        endTime: '11:30',
-        typeCode: 'I',
-      );
+    test('combina _baseSchedule y cursos vigentes en schedule getter', () {
+      final now = DateTime.now();
+
+      // Simular que el horario base cargó 1 clase de SIGMA
       store.setBaseScheduleForTesting(
         const AsyncValue.data([
           ScheduleClass(
@@ -133,18 +118,42 @@ void main() {
             endTime: '09:30',
             typeCode: 'T',
           ),
-          idiomas,
         ]),
       );
-      final now = DateTime.now();
+
+      // Simular que cargaron idiomas (1 vigente, 1 antiguo)
       store.idiomasMatricula = AsyncValue.data([
         IdiomasCourse(
           estNombres: 'JUAN',
           estPaterno: 'P',
           estMaterno: 'G',
-          asigId: 'ING_OTHER',
-          asignatura: 'INGLES OTRO',
-          dias: 'JU',
+          asigId: 'ING_OLD',
+          asignatura: 'INGLES VIEJO',
+          dias: 'LU',
+          horaInicio: '08:00',
+          horaFin: '09:30',
+          aula: '1',
+          aulaNombre: '1',
+          detMatriculaId: 1,
+          modalidad: 'V',
+          idiomaNombre: 'INGLES',
+          seccion: 'A',
+          anio: 2000, // Antiguo
+          mes: 1,
+          tipoEstudio: 'REGULAR',
+          turno: 'MAÑANA',
+          capacidad: 30,
+          cantidad: 20,
+          fechRegistro: '2000',
+          promedio: 10,
+        ),
+        IdiomasCourse(
+          estNombres: 'JUAN',
+          estPaterno: 'P',
+          estMaterno: 'G',
+          asigId: 'ING_NEW',
+          asignatura: 'INGLES NUEVO',
+          dias: 'MA',
           horaInicio: '10:00',
           horaFin: '11:30',
           aula: '2',
@@ -153,7 +162,7 @@ void main() {
           modalidad: 'V',
           idiomaNombre: 'INGLES',
           seccion: 'A',
-          anio: now.year,
+          anio: now.year, // Vigente
           mes: now.month,
           tipoEstudio: 'REGULAR',
           turno: 'MAÑANA',
@@ -164,8 +173,25 @@ void main() {
         ),
       ]);
 
-      final schedule = store.schedule.value!;
-      expect(schedule.map((c) => c.id), ['SIGMA1', 'ING_NEW']);
+      // El getter `schedule` debe combinar el horario base con el curso vigente (y descartar el antiguo)
+      final combined = store.schedule.value!;
+
+      expect(combined, hasLength(2));
+      expect(
+        combined.any((c) => c.id == 'SIGMA1'),
+        isTrue,
+        reason: 'Mantiene horario base',
+      );
+      expect(
+        combined.any((c) => c.subject == 'INGLES NUEVO'),
+        isTrue,
+        reason: 'Agrega curso vigente',
+      );
+      expect(
+        combined.any((c) => c.subject == 'INGLES VIEJO'),
+        isFalse,
+        reason: 'Excluye curso caduco',
+      );
     });
   });
 }

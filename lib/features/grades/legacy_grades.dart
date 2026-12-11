@@ -10,15 +10,7 @@ import 'package:nexo/shared/widgets/empty_state.dart';
 import 'package:nexo/shared/widgets/section_card.dart';
 import 'package:nexo/shared/widgets/skeleton.dart';
 import 'package:nexo/shared/widgets/status_chip.dart';
-import 'package:nexo/domain/passing_rule.dart';
 import 'package:nexo/core/design/tokens.dart';
-
-Color _grade(num? n) {
-  if (n == null) return NexoTheme.textMuted;
-  if (n >= 14) return NexoTheme.success;
-  if (n >= PassingRule.current.threshold) return NexoTheme.info;
-  return NexoTheme.danger;
-}
 
 class LegacyGradesList extends StatelessWidget {
   final AsyncValue<List<CourseGrade>> state;
@@ -103,7 +95,7 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final color = _grade(grade.currentGradeNum);
+    final color = gradeColor(grade.currentGradeNum);
     final inProgress = grade.currentGradeNum == null;
     return Material(
       color: Colors.transparent,
@@ -212,7 +204,7 @@ class _Tile extends StatelessWidget {
                       child: _Badge(
                         label: l.gradesParcial1,
                         value: formatGrade(grade.pF1),
-                        color: _grade(parseGrade(grade.pF1)),
+                        color: gradeColor(parseGrade(grade.pF1)),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
@@ -220,7 +212,7 @@ class _Tile extends StatelessWidget {
                       child: _Badge(
                         label: l.gradesParcial2,
                         value: formatGrade(grade.pF2),
-                        color: _grade(parseGrade(grade.pF2)),
+                        color: gradeColor(parseGrade(grade.pF2)),
                       ),
                     ),
                   ],

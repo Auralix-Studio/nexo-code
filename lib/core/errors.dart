@@ -91,6 +91,20 @@ class AuthException extends ApiException {
   const AuthException(super.message);
 }
 
+/// Mensaje para el usuario cuando falla la conexión con [service]. El error
+/// técnico se registra aparte (debugPrint) y no se muestra en pantalla.
+String networkErrorMessage(Object error, String service) {
+  final s = error.toString();
+  if (s.contains('HandshakeException') ||
+      s.contains('CERTIFICATE_VERIFY_FAILED') ||
+      s.contains('unable to get local issuer')) {
+    return 'No se pudo establecer una conexión segura con $service. '
+        'Verifica que la fecha y hora del dispositivo sean correctas.';
+  }
+  return 'No se pudo conectar con $service. '
+      'Revisa tu internet e inténtalo de nuevo.';
+}
+
 String humanizeError(Object? error) {
   if (error == null) return 'Ocurrió un error desconocido.';
   final s = error.toString();

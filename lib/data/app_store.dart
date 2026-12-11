@@ -8,13 +8,12 @@ import 'package:nexo/core/errors.dart';
 import 'package:nexo/core/session_scope.dart';
 import 'package:nexo/core/storage.dart';
 import 'package:nexo/data/local/cache_manager.dart';
-import 'package:nexo/data/remote/backend_client.dart'
-    show BackendException, apiErrorOf;
-import 'package:nexo/data/repositories/nexo_repository.dart';
-import 'package:nexo/data/repositories/nexo_teacher_repository.dart';
+import 'package:nexo/data/repositories/idiomas_repository.dart';
+import 'package:nexo/data/repositories/intranet_repository.dart';
+import 'package:nexo/data/repositories/sigma_repository.dart';
+import 'package:nexo/data/repositories/teacher_repository.dart';
 import 'package:nexo/data/resolver.dart';
 import 'package:nexo/data/services/connectivity_service.dart';
-import 'package:nexo/data/services/grade_push_log.dart';
 import 'package:nexo/data/store/async_value.dart';
 import 'package:nexo/domain/course_status.dart';
 import 'package:nexo/domain/dashboard_widget_config.dart';
@@ -35,13 +34,16 @@ part 'store/payments_store.dart';
 part 'store/teacher_store.dart';
 part 'store/teacher_drafts_store.dart';
 
-/// Estado de la app para las pantallas. Todos los datos vienen de la API de
-/// Nexo ([NexoRepository]).
+/// Estado central de la app (arquitectura 100 % directa, sin backend):
+/// - Estudiantes → Intranet UPLA ([IntranetRepository]) + Centro de Idiomas
+///   ([IdiomasRepository]) + servicios complementarios/respaldo en SIGMA
+///   ([SigmaRepository]).
+/// - Docentes → SIGMA ([TeacherRepository]).
 ///
 /// Cada área vive en su propio archivo de `store/`: infraestructura común
 /// ([_StoreBase]), tablero, estudiante, pagos, docente y borradores del
-/// docente. Aquí queda lo que las coordina: arranque, reintentos y cierre de
-/// sesión.
+/// docente. Aquí queda la coordinación: hidratación, arranque, reintentos,
+/// cambio de contraseña y cierre de sesión.
 class AppStore extends _StoreBase
     with
         _DashboardStore,
@@ -50,10 +52,13 @@ class AppStore extends _StoreBase
         _TeacherStore,
         _TeacherDraftsStore {
   AppStore(
-    super.nexo, {
+    super.sigma, {
     required super.cache,
     required super.errorHandler,
     required super.connectivity,
+    super.intranet,
+    super.teacher,
+    super.idiomas,
     super.scope,
   }) {
     // El layout del dashboard debe cargarse SIEMPRE (no solo al hidratar):
@@ -99,26 +104,36 @@ class AppStore extends _StoreBase
     if (_scope.isCurrent) PassingRule.resolveFrom(periodos.value);
   });
 
-  /// Datos del inicio. Cada uno respeta su [FreshnessTtl]: lo descargado
-  /// hace poco no se vuelve a pedir. [force] (pull-to-refresh) recarga todo.
-  /// `/languages` no se pide aquí: `/schedule` ya trae las clases de Idiomas
-  /// y sus notas se piden en la sección de Idiomas.
+  /// Datos del inicio del estudiante. Cada carga respeta su [FreshnessTtl]:
+  /// lo descargado recientemente no se vuelve a pedir; [force]
+  /// (pull-to-refresh) recarga todo y limpia el memo en memoria de la Intranet.
   Future<void> loadHomeEssentials({bool force = false}) => _singleFlight<void>(
     'home',
     () => _scope.run(() async {
-      // Los periodos van primero: `periodoActivo` alimenta al horario y a la
-      // boleta. Cargarlos en paralelo provocaba que esas fuentes consultaran
-      // un periodo adivinado por fecha y a veces volvieran vacías.
+      if (force) _intranet?.clearCache();
+      // Los periodos van primero: `periodoActivo` alimenta al perfil, horario y
+      // boleta. Cargarlos en paralelo provocaba consultar un periodo adivinado
+      // por fecha.
       await loadPeriodos(force: force);
       if (!_scope.isCurrent) return;
-      // La boleta no bloquea el refresco del inicio ni espera a los pagos.
+      // La boleta no bloquea el refresco del inicio ni espera a pagos/idiomas.
       unawaited(checkActiveBoleta(force: force));
+
+      Future<void> loadAcademicSummary() async {
+        await loadProfile(force: force);
+        if (!_scope.isCurrent) return;
+        final p = profile.value;
+        if (p != null && p.studyPlan.isNotEmpty && p.level.isNotEmpty) {
+          await loadResumen(p.studyPlan, p.level, force: force);
+        }
+      }
+
       await Future.wait([
-        loadProfile(force: force),
-        loadResumen(force: force),
+        loadAcademicSummary(),
         loadHorarioActual(force: force),
         loadCuotasPendientes(force: force),
         loadPromedios(force: force),
+        loadIdiomasMatricula(force: force),
       ]);
     }),
   );
@@ -130,37 +145,49 @@ class AppStore extends _StoreBase
     bool needs(AsyncValue s, [String? opName]) {
       if (s.loading) return false;
       if (!s.hasValue) return true;
-      // Datos que vinieron de caché por un falso offline al arranque.
       if (opName != null && _startupCacheOps.contains(opName)) return true;
       return false;
     }
 
-    if (needs(periodos, 'loadPeriodos')) await loadPeriodos();
+    if (needs(periodos, 'loadPeriodos')) await loadPeriodos(force: true);
     if (!_scope.isCurrent) return;
     final tasks = <Future<void>>[
-      if (needs(profile, 'loadProfile')) loadProfile(),
-      if (needs(resumen, 'loadResumen')) loadResumen(),
-      if (needs(_baseSchedule, 'loadHorarioActual')) loadHorarioActual(),
+      if (needs(profile, 'loadProfile')) loadProfile(force: true),
+      if (needs(_baseSchedule, 'loadHorarioActual'))
+        loadHorarioActual(force: true),
       if (needs(pendingInstallments, 'loadCuotasPendientes'))
-        loadCuotasPendientes(),
-      if (needs(promedios, 'loadPromedios')) loadPromedios(),
+        loadCuotasPendientes(force: true),
+      if (needs(promedios, 'loadPromedios')) loadPromedios(force: true),
+      if (needs(idiomasMatricula)) loadIdiomasMatricula(force: true),
     ];
-    // Limpiar marcas de caché por arranque: ya se está reintentando todo.
     _startupCacheOps.clear();
     if (tasks.isEmpty) return;
     await Future.wait(tasks);
     if (!_scope.isCurrent) return;
+    final p = profile.value;
+    if (needs(resumen) &&
+        p != null &&
+        p.studyPlan.isNotEmpty &&
+        p.level.isNotEmpty) {
+      await loadResumen(p.studyPlan, p.level, force: true);
+    }
+    if (!_scope.isCurrent) return;
     unawaited(checkActiveBoleta());
   });
 
-  /// Cambia la contraseña de la universidad a través de la API de Nexo y
-  /// guarda la nueva solo en el dispositivo, para los reingresos.
+  /// Cambia la contraseña directamente en SIGMA, actualiza las credenciales
+  /// locales y cierra las sesiones secundarias (Intranet e Idiomas) para que
+  /// reingresen con la nueva clave.
   Future<void> changePassword(String actual, String nueva) =>
       _scope.run(() async {
-        await _call(() => _nexo.changePassword(actual, nueva));
+        await _sigma.changePassword(actual, nueva);
         _scope.check();
         final user = AppStorage.instance.credUser;
         if (user != null) await AppStorage.instance.setCredentials(user, nueva);
+        _scope.check();
+        _intranet?.invalidate();
+        _idiomas?.invalidate();
+        await AppStorage.instance.setIntranetSession(null, null);
       });
 
   Future<void> clear({bool invalidateSession = true}) {
@@ -171,6 +198,8 @@ class AppStore extends _StoreBase
     _clearPayments();
     _clearTeacher();
     editingDashboardWidgetId = null;
+    _intranet?.invalidate();
+    _idiomas?.invalidate();
     _notify();
     return cleared;
   }

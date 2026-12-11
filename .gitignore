@@ -64,5 +64,7 @@ android/key.properties
 
 # Prototipo de endpoinds extractor
 prototype-ts
-# Firebase config (public repo): kept local
+# Reporte generado por flutter gen-l10n
+untranslated.json
+# Config local de Firebase (nunca versionar)
 android/app/google-services.json

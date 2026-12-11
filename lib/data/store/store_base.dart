@@ -1,21 +1,31 @@
 part of '../app_store.dart';
 
-/// Infraestructura común de [AppStore]: dependencias, single-flight,
-/// traducción de errores de la API, caché con frescura y notificación.
+/// Infraestructura común de [AppStore]: dependencias directas contra la UPLA,
+/// single-flight, constructores de fuentes para [Resolver], caché con frescura
+/// (TTL) y notificación agrupada por microtask.
 abstract class _StoreBase extends ChangeNotifier {
   _StoreBase(
-    NexoRepository nexo, {
+    SigmaRepository sigma, {
     required CacheManager cache,
     required ErrorHandler errorHandler,
     required ConnectivityService connectivity,
+    IntranetRepository? intranet,
+    TeacherRepository? teacher,
+    IdiomasRepository? idiomas,
     SessionScope? scope,
-  }) : _nexo = nexo,
+  }) : _sigma = sigma,
+       _intranet = intranet,
+       _teacher = teacher,
+       _idiomas = idiomas,
        _scope = scope ?? SessionScope(),
        _cache = cache,
        _errorHandler = errorHandler,
        _connectivity = connectivity;
 
-  final NexoRepository _nexo;
+  final SigmaRepository _sigma;
+  final IntranetRepository? _intranet;
+  final TeacherRepository? _teacher;
+  final IdiomasRepository? _idiomas;
   final CacheManager _cache;
   final ErrorHandler _errorHandler;
   final ConnectivityService _connectivity;
@@ -74,49 +84,48 @@ abstract class _StoreBase extends ChangeNotifier {
     return value is int ? DateTime.fromMillisecondsSinceEpoch(value) : null;
   }
 
-  /// Llama a la API de Nexo y traduce sus errores a los que entienden
-  /// [ErrorHandler] y las pantallas (red → caché, sesión vencida → login).
-  Future<T> _call<T>(Future<T> Function() fn) async {
-    _scope.check();
-    try {
-      return await fn();
-    } on BackendException catch (e) {
-      throw apiErrorOf(e);
-    }
+  /// Fuente SIGMA para [Resolver].
+  DataSource<T> _sigmaSource<T>(SourceId id, Future<T> Function() fn) =>
+      DataSource(
+        id: id,
+        fetch: () {
+          _scope.check();
+          return fn();
+        },
+      );
+
+  /// Fuente Intranet UPLA (estudiantes) para [Resolver]. Garantiza sesión
+  /// PHP activa con las credenciales guardadas antes de consultar.
+  List<DataSource<T>> _intra<T>(Future<T> Function(IntranetRepository) fn) {
+    final r = _intranet;
+    if (r == null) return const [];
+    return [
+      DataSource(
+        id: 'intranet',
+        available: () async {
+          _scope.check();
+          final s = AppStorage.instance;
+          return s.credUser != null && s.credPass != null;
+        },
+        fetch: () async {
+          _scope.check();
+          final s = AppStorage.instance;
+          final ok = await r.ensureSession(s.credUser!, s.credPass!);
+          _scope.check();
+          if (!ok) throw const NetworkException('Sesión Intranet falló.');
+          return fn(r);
+        },
+      ),
+    ];
   }
 
-  /// La API de Nexo como fuente de un [Resolver]: solo disponible con una
-  /// sesión guardada.
-  List<DataSource<T>> _api<T>(Future<T> Function(NexoRepository) fn) => [
-    DataSource(
-      id: 'nexo',
-      available: () async {
-        _scope.check();
-        final s = AppStorage.instance;
-        return s.credUser != null && s.credPass != null;
-      },
-      fetch: () => _call(() => fn(_nexo)),
-    ),
-  ];
+  static bool _emptyList(List<dynamic> l) => l.isEmpty;
 
-  /// Pide [fn] a la API; sin sesión o con respuesta vacía según [isEmpty]
-  /// falla con [NoDataAvailableException].
-  Future<T> _fetch<T>(
-    Future<T> Function(NexoRepository) fn, {
-    bool Function(T)? isEmpty,
-  }) => Resolver<T>(
-    sources: _api(fn),
-    merge: MergeStrategies.firstWins,
-    stopAfterFirst: true,
-    isEmpty: isEmpty,
-  ).load();
-
-  /// Como [_fetch], pero sin sesión devuelve una lista vacía en vez de fallar.
-  Future<List<T>> _fetchOrEmpty<T>(
-    Future<List<T>> Function(NexoRepository) fn,
-  ) async {
+  /// Resuelve una lista devolviendo `[]` cuando ninguna fuente falló pero
+  /// todas respondieron vacío (p. ej. sin cuotas pendientes ni matrícula).
+  Future<List<T>> _resolveOrEmpty<T>(Resolver<List<T>> r) async {
     try {
-      return await _fetch(fn);
+      return await r.load();
     } on NoDataAvailableException catch (e) {
       if (e.cause == null) return const [];
       rethrow;
@@ -132,9 +141,8 @@ abstract class _StoreBase extends ChangeNotifier {
   bool _notifyQueued = false;
 
   /// Agrupa en una sola notificación todos los cambios hechos en el mismo
-  /// ciclo del event loop: el inicio lanza varias cargas a la vez y cada
-  /// notificación reconstruye las pantallas y vuelve a sincronizar widgets y
-  /// recordatorios. Los cambios de una sesión ya cerrada no notifican.
+  /// ciclo del event loop: el inicio lanza varias cargas en paralelo y cada
+  /// notificación reconstruye las pantallas y sincroniza widgets/alarmas.
   void _notify() {
     if (_disposed || !_scope.isCurrent || _notifyQueued) return;
     _notifyQueued = true;
@@ -160,11 +168,7 @@ abstract class _StoreBase extends ChangeNotifier {
   }
 
   /// Carga remota con respaldo en caché, single-flight por [operationName],
-  /// marca de frescura y persistencia de lo que llegó de la red.
-  ///
-  /// Con [ttl], si lo que hay se descargó hace menos de eso (también si vino
-  /// del caché local con su fecha real) no se va a la red; [force] (el
-  /// pull-to-refresh) lo ignora.
+  /// marca de frescura (TTL) y persistencia de lo que llegó de la red.
   Future<T?> _wrap<T>(
     Future<T> Function() remote,
     AsyncValue<T> Function() get,
@@ -221,9 +225,6 @@ abstract class _StoreBase extends ChangeNotifier {
           operationName: operationName,
         );
         if (!_scope.isCurrent) return null;
-        // Si el primer chequeo de conectividad aún no terminó y los datos
-        // vinieron del caché (hasInternet era false prematuramente), marcamos
-        // la operación para que `retryFailedEssentials` la reintente luego.
         if (!_connectivity.firstCheckCompleted && !_connectivity.hasInternet) {
           _startupCacheOps.add(operationName);
         }
@@ -285,7 +286,7 @@ abstract class _StoreBase extends ChangeNotifier {
       );
       _notify();
     } catch (_) {
-      // An unavailable cache must not prevent the subsequent remote load.
+      // Un caché no disponible nunca debe impedir la carga remota posterior.
     }
   }
 }

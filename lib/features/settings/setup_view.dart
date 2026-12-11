@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:nexo/core/config.dart';
 import 'package:nexo/core/design/theme.dart';
-import 'package:nexo/core/win_setup_service.dart';
+import 'package:nexo/platform/windows/win_setup_service.dart';
 import 'package:nexo/features/settings/install_dialog.dart';
 import 'package:nexo/l10n/app_localizations.dart';
 import 'package:nexo/core/design/tokens.dart';

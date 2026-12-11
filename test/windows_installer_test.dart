@@ -3,9 +3,9 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:nexo/core/config.dart';
-import 'package:nexo/core/install_transaction.dart';
-import 'package:nexo/core/update_integrity.dart';
-import 'package:nexo/core/windows_process.dart';
+import 'package:nexo/platform/windows/install_transaction.dart';
+import 'package:nexo/platform/updates/update_integrity.dart';
+import 'package:nexo/platform/windows/windows_process.dart';
 
 void main() {
   late Directory workspace;
@@ -150,6 +150,20 @@ void main() {
     expect(UpdateIntegrity.releaseAsset(url, 'v1.6.6', name), isFalse);
     expect(
       UpdateIntegrity.releaseAsset('$url?redirect=evil', tag, name),
+      isFalse,
+    );
+    const cdnUrl = 'https://dl.aurx.pro/nexo/releases/$tag/windows/$name';
+    expect(UpdateIntegrity.releaseAsset(cdnUrl, tag, name), isTrue);
+    expect(
+      UpdateIntegrity.releaseAsset(
+        'https://dl.aurx.pro/nexo/releases/$tag/apk/$name',
+        tag,
+        name,
+      ),
+      isFalse,
+    );
+    expect(
+      UpdateIntegrity.releaseAsset('$cdnUrl?token=1', tag, name),
       isFalse,
     );
   });

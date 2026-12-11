@@ -36,7 +36,7 @@ class SupportScreen extends StatelessWidget {
       scheme: 'mailto',
       path: 'alessandrovillogas@outlook.es',
       queryParameters: {
-        'asignatura': l.supportEmailSubject,
+        'subject': l.supportEmailSubject,
         'body': l.supportEmailBody,
       },
     );
